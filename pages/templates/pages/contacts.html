@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Контакты — RentCar{% endblock %}
+{% block meta_description %}Контакты RentCar: адрес офиса в Минске, телефоны, e-mail и сотрудники пункта проката автомобилей.{% endblock %}
+
+{% block content %}
+<h1>Контакты</h1>
+
+<section aria-labelledby="office-title">
+  <h2 id="office-title">Офис RentCar</h2>
+  <address>
+    220030, г. Минск, ул. Ленина, 47<br>
+    <svg class="icon" aria-hidden="true"><use href="#i-phone"></use></svg>
+    <a href="tel:+375291234567">+375 (29) 123-45-67</a><br>
+    <svg class="icon" aria-hidden="true"><use href="#i-mail"></use></svg>
+    <a href="mailto:info@rentcar.example.com">info@rentcar.example.com</a>
+  </address>
+  <p>Режим работы: ежедневно с <time datetime="09:00">09:00</time> до <time datetime="21:00">21:00</time>.</p>
+
+  <!-- iframe: карта OpenStreetMap внутри страницы -->
+  <iframe class="map-frame" title="Карта: офис RentCar на ул. Ленина, 47 в Минске" loading="lazy"
+          src="https://www.openstreetmap.org/export/embed.html?bbox=27.5516%2C53.8985%2C27.5716%2C53.9085&amp;layer=mapnik&amp;marker=53.9035%2C27.5616"></iframe>
+</section>
+
+<section aria-labelledby="staff-title">
+  <h2 id="staff-title">Наши сотрудники</h2>
+  <p><a href="{% url 'pages:contacts_table' %}">Открыть сотрудников в виде таблицы</a> (сортировка, фильтр, добавление).</p>
+
+  {% if employees %}
+    <div class="employees">
+      {% for emp in employees %}
+        <article class="employee-card" itemscope itemtype="https://schema.org/Person">
+          {% if emp.photo %}
+            <img itemprop="image" src="{{ emp.photo.url }}" alt="Фото: {{ emp.full_name }}" width="400" height="400" loading="lazy">
+          {% else %}
+            <div class="employee-card__no-photo">Фото отсутствует</div>
+          {% endif %}
+
+          <h3 itemprop="name">{{ emp.full_name }}</h3>
+          <p class="position" itemprop="jobTitle">{{ emp.position }}</p>
+
+          {% if emp.description %}
+            <p itemprop="description">{{ emp.description }}</p>
+          {% endif %}
+
+          {% if emp.phone %}
+            <p>Тел.: <a itemprop="telephone" href="tel:{{ emp.phone|cut:' '|cut:'('|cut:')'|cut:'-' }}">{{ emp.phone }}</a></p>
+          {% endif %}
+
+          {% if emp.email %}
+            <p>Email: <a itemprop="email" href="mailto:{{ emp.email }}">{{ emp.email }}</a></p>
+          {% endif %}
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p>Информация о сотрудниках ещё не добавлена.</p>
+  {% endif %}
+</section>
+{% endblock %}

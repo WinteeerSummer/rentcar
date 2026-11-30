@@ -1,0 +1,9 @@
+[flake8]
+max-line-length = 120
+exclude = .git,__pycache__,venv,.venv,djvenv,migrations,staticfiles,media,node_modules,qa/results
+per-file-ignores =
+    # сидер: длинные строки — это текстовые данные, а не логика
+    pages/management/commands/seed_lr1.py:E501
+    # QA-код: длинные строки в таблицах тест-кейсов/требований; компактные служебные скрипты (E702)
+    qa/*:E501,E702
+    qa/postman/spec.py:E501,E124,E702

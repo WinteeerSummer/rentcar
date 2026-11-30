@@ -1,0 +1,82 @@
+{% load static %}
+<section id="g-meta" class="guide-section" aria-labelledby="g-meta-title">
+  <h2 id="g-meta-title">1. Метаданные, иконка, title, HTTP</h2>
+
+  <h3>Метаданные в &lt;head&gt; (см. <code>templates/base.html</code>)</h3>
+  <pre><code>{% filter force_escape %}
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Заголовок страницы — обязательный элемент head</title>
+<meta name="description" content="Описание для сниппета в поиске">
+<meta name="keywords" content="устарел: поисковики его игнорируют">
+<meta name="robots" content="index, follow">
+<link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+{% endfilter %}</code></pre>
+
+  <dl>
+    <dt><code>&lt;title&gt;</code></dt>
+    <dd>Обязательный элемент <code>&lt;head&gt;</code> (вместе с кодировкой). Текст вкладки браузера и заголовок в поисковой выдаче.</dd>
+    <dt><code>&lt;link rel="icon"&gt;</code></dt>
+    <dd>Иконка сайта (favicon) на вкладке: смотрите слева от заголовка вкладки этой страницы.</dd>
+    <dt><code>&lt;meta name="viewport"&gt;</code></dt>
+    <dd><code>width=device-width</code> — ширина области просмотра равна ширине экрана устройства, <code>initial-scale=1.0</code> — начальный масштаб 100%.
+      Без него телефон рисует страницу как на широком экране и уменьшает её; с ним работают media queries (адаптивная вёрстка).</dd>
+    <dt><code>&lt;meta name="description"&gt;</code></dt>
+    <dd>Краткое описание страницы — поисковик часто показывает его под ссылкой.</dd>
+    <dt><code>&lt;meta name="keywords"&gt;</code></dt>
+    <dd><strong>Устарел.</strong> Поисковые системы больше не используют ключевые слова (их злоупотребление спамом).</dd>
+    <dt><code>&lt;link rel="preconnect"&gt;</code></dt>
+    <dd>Заранее открывает соединение (DNS, TCP, TLS) с сервером шрифтов Google, чтобы шрифты загрузились быстрее;
+      <code>crossorigin</code> нужен для fonts.gstatic.com, т.к. шрифты загружаются в режиме CORS.</dd>
+  </dl>
+
+  <h3>Микроданные (schema.org)</h3>
+  <p>Микроданные — разметка внутри HTML, понятная поисковикам. Три атрибута:</p>
+  <ul>
+    <li><code>itemscope</code> — «внутри этого элемента описан объект»;</li>
+    <li><code>itemtype</code> — тип объекта: URL со словаря <a href="https://schema.org/" target="_blank" rel="noopener noreferrer">schema.org</a>
+      (например, <code>https://schema.org/Person</code>);</li>
+    <li><code>itemprop</code> — имя свойства объекта (названия берут со страницы типа на schema.org). Значение свойства — текст внутри тега,
+      либо атрибут: <code>content</code> у <code>&lt;meta&gt;</code>, <code>href</code> у <code>&lt;a&gt;</code> и <code>&lt;link&gt;</code>,
+      <code>src</code> у <code>&lt;img&gt;</code>, <code>datetime</code> у <code>&lt;time&gt;</code>.</li>
+  </ul>
+  <div class="demo">
+    <p class="demo-title">Пример: объект Person</p>
+    <div itemscope itemtype="https://schema.org/Person">
+      <strong itemprop="name">Алексей Петров</strong>,
+      <span itemprop="jobTitle">директор</span>,
+      <a itemprop="email" href="mailto:petrov@rentcar.example.com">petrov@rentcar.example.com</a>
+    </div>
+  </div>
+  <pre><code>{% filter force_escape %}
+<div itemscope itemtype="https://schema.org/Person">
+  <strong itemprop="name">Алексей Петров</strong>,
+  <span itemprop="jobTitle">директор</span>,
+  <a itemprop="email" href="mailto:petrov@rentcar.example.com">petrov@rentcar.example.com</a>
+</div>
+{% endfilter %}</code></pre>
+  <p>Микроданные на сайте: организация (<code>templates/base.html</code>, подвал), автомобиль (<code>car_detail.html</code>),
+    новости, отзывы, вакансии, вопросы и ответы, сотрудники, партнёры, промокоды.</p>
+
+  <h3>HTTP и HTTPS, заголовки</h3>
+  <p>Схема текущего запроса: <strong>{{ scheme }}</strong>
+    ({% if is_secure %}соединение защищено TLS{% else %}без шифрования; в production используйте HTTPS{% endif %}).
+    HTTPS — это HTTP внутри шифрованного канала TLS: заголовки и тело запроса недоступны посреднику.</p>
+  <div class="table-scroll">
+    <table>
+      <caption>HTTP-заголовки вашего запроса к этой странице</caption>
+      <thead>
+        <tr><th scope="col">Заголовок</th><th scope="col">Значение</th></tr>
+      </thead>
+      <tbody>
+        {% for name, value in request_headers %}
+          <tr><th scope="row">{{ name }}</th><td>{{ value }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p><small>Заголовки ответа сервера (Content-Type, X-Frame-Options и др.) видны в DevTools → Network → выбрать запрос → Headers.
+    Заголовки Cookie и Authorization здесь скрыты намеренно.</small></p>
+</section>

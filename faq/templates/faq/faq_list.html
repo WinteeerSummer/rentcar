@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Словарь терминов и вопросы и ответы — RentCar{% endblock %}
+{% block meta_description %}Часто задаваемые вопросы о прокате автомобилей RentCar и словарь терминов: залог, КАСКО, суточная стоимость.{% endblock %}
+
+{% block content %}
+<h1>Вопросы и ответы</h1>
+
+{% if user.is_staff %}
+  <p>
+    <a class="btn btn--small" href="{% url 'faq:create' %}">+ Добавить вопрос</a>
+  </p>
+{% endif %}
+
+{# Часто задаваемые вопросы: при нажатии на вопрос раскрывается ответ (details/summary) #}
+{% if faqs %}
+  <section aria-labelledby="faq-title" itemscope itemtype="https://schema.org/FAQPage">
+    <h2 id="faq-title">Часто задаваемые вопросы</h2>
+    {% for faq in faqs %}
+      {# Атрибут open у первого вопроса — блок открыт сразу при загрузке страницы #}
+      <details{% if forloop.first %} open{% endif %} itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+        <summary itemprop="name">{{ faq.question }}</summary>
+        <div itemprop="acceptedAnswer" itemscope itemtype="https://schema.org/Answer">
+          <div itemprop="text">{{ faq.answer|linebreaks }}</div>
+        </div>
+        <p class="faq-item__date">Добавлено:
+          <time itemprop="dateCreated" datetime="{{ faq.date_added|date:'Y-m-d' }}">{{ faq.date_added|date:"d/m/Y" }}</time>
+        </p>
+        {% if user.is_staff %}
+          <p>
+            <a href="{% url 'faq:edit' faq.pk %}">[Редактировать]</a>
+            <a href="{% url 'faq:delete' faq.pk %}">[Удалить]</a>
+          </p>
+        {% endif %}
+      </details>
+    {% endfor %}
+  </section>
+{% else %}
+  <p>Вопросов пока нет.
+    {% if user.is_staff %}
+      <a href="{% url 'faq:create' %}">Добавить первый вопрос</a>.
+    {% endif %}
+  </p>
+{% endif %}
+
+{# Словарь терминов: список определений dl (термин dt — определение dd) #}
+<section aria-labelledby="terms-title">
+  <h2 id="terms-title">Словарь терминов и понятий</h2>
+  <dl class="faq-glossary">
+    <dt><dfn id="term-deposit">Залог</dfn></dt>
+    <dd>Сумма, которую арендатор вносит на время проката и получает обратно при возврате автомобиля без повреждений.</dd>
+
+    <dt><dfn id="term-kasko"><abbr title="Комплексное автомобильное страхование от ущерба и угона">КАСКО</abbr></dfn></dt>
+    <dd>Добровольное страхование автомобиля от повреждений, угона и ущерба. Покрывает риски по условиям полиса.</dd>
+
+    <dt><dfn id="term-day">Сутки проката</dfn></dt>
+    <dd>Период в 24 часа с момента выдачи автомобиля. Стоимость проката считается как суточная цена, умноженная на число суток.</dd>
+
+    <dt><dfn id="term-promo">Промокод</dfn></dt>
+    <dd>Слово или набор символов, дающий скидку на прокат. Действующие промокоды опубликованы на странице
+      <a href="{% url 'promos:list' %}">«Промокоды»</a>.</dd>
+  </dl>
+</section>
+{% endblock %}

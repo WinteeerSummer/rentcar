@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Оплата — RentCar{% endblock %}
+{% block meta_description %}Оплата проката автомобилей RentCar: проверка заказа и данные банковской карты.{% endblock %}
+
+{% block content %}
+<h1>Оплата заказа</h1>
+
+<p class="legal"><small>Учебный проект: это имитация оплаты. Данные карты никуда не передаются и не сохраняются —
+  проверяется только формат введённых значений.</small></p>
+
+<!-- Состав заказа -->
+<div class="table-scroll">
+  <table>
+    <caption>Ваш заказ</caption>
+    <thead>
+      <tr>
+        <th scope="col">Автомобиль</th>
+        <th scope="col" class="num">Суток</th>
+        <th scope="col" class="num">Сумма</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in items %}
+        <tr>
+          <th scope="row">{{ item.car.car_model }} <small>({{ item.car.license_plate }})</small></th>
+          <td class="num">{{ item.days }}</td>
+          <td class="num">{{ item.subtotal }} руб.</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+    <tfoot>
+      {% if totals.promo %}
+        <tr>
+          <th scope="row" colspan="2">Скидка по промокоду {{ totals.promo.code }} ({{ totals.discount_pct }}%)</th>
+          <td class="num">− {{ totals.discount }} руб.</td>
+        </tr>
+      {% endif %}
+      <tr>
+        <th scope="row" colspan="2">К оплате</th>
+        <td class="num"><strong>{{ totals.total }} руб.</strong></td>
+      </tr>
+    </tfoot>
+  </table>
+</div>
+
+<!-- Форма оплаты: серверная и клиентская (HTML5) валидация -->
+<form method="post" action="{% url 'cart:payment' %}" id="payment-form">
+  {% csrf_token %}
+
+  {% if form.non_field_errors %}
+    <div class="form-errors">{{ form.non_field_errors }}</div>
+  {% endif %}
+
+  <fieldset>
+    <legend>Выдача автомобилей</legend>
+    <div class="form-group">
+      <label for="{{ form.issue_date.id_for_label }}">{{ form.issue_date.label }} <span class="required">*</span></label>
+      {{ form.issue_date }}
+      {% if form.issue_date.errors %}<div class="form-error">{{ form.issue_date.errors }}</div>{% endif %}
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Оплата банковской картой</legend>
+
+    <div class="form-group">
+      <label for="{{ form.card_holder.id_for_label }}">{{ form.card_holder.label }} <span class="required">*</span></label>
+      {{ form.card_holder }}
+      {% if form.card_holder.errors %}<div class="form-error">{{ form.card_holder.errors }}</div>{% endif %}
+    </div>
+
+    <div class="form-group">
+      <label for="{{ form.card_number.id_for_label }}">{{ form.card_number.label }} <span class="required">*</span></label>
+      {{ form.card_number }}
+      {% if form.card_number.errors %}<div class="form-error">{{ form.card_number.errors }}</div>{% endif %}
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="{{ form.expiry.id_for_label }}">{{ form.expiry.label }} <span class="required">*</span></label>
+        {{ form.expiry }}
+        {% if form.expiry.errors %}<div class="form-error">{{ form.expiry.errors }}</div>{% endif %}
+      </div>
+      <div class="form-group">
+        <label for="{{ form.cvv.id_for_label }}">{{ form.cvv.label }} <span class="required">*</span></label>
+        {{ form.cvv }}
+        {% if form.cvv.errors %}<div class="form-error">{{ form.cvv.errors }}</div>{% endif %}
+      </div>
+    </div>
+  </fieldset>
+
+  <div class="form-group">
+    <label class="choice" for="{{ form.agree.id_for_label }}">
+      {{ form.agree }} {{ form.agree.label }}
+      (<a href="{% url 'pages:privacy' %}">политика конфиденциальности</a>)
+    </label>
+    {% if form.agree.errors %}<div class="form-error">{{ form.agree.errors }}</div>{% endif %}
+  </div>
+
+  <div class="cart-actions">
+    <button class="btn btn--primary" type="submit">
+      <svg class="icon" aria-hidden="true"><use href="#i-card"></use></svg> Оплатить {{ totals.total }} руб.
+    </button>
+    <a class="btn" href="{% url 'cart:detail' %}">Вернуться в корзину</a>
+  </div>
+</form>
+{% endblock %}

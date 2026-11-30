@@ -1,0 +1,26 @@
+{
+ "passed": 165,
+ "xfailed": 13,
+ "ui_passed": 36,
+ "counts": {
+  "qa/tests/integration/test_catalog_views.py": 19,
+  "qa/tests/integration/test_external_api_http_stub.py": 9,
+  "qa/tests/integration/test_home_regression.py": 1,
+  "qa/tests/integration/test_orm_integration.py": 6,
+  "qa/tests/integration/test_rent_and_staff_views.py": 19,
+  "qa/tests/scenario/test_rental_lifecycle.py": 9,
+  "qa/tests/scenario/test_user_journey.py": 6,
+  "qa/tests/security/test_access_control.py": 20,
+  "qa/tests/security/test_errors_and_logging.py": 16,
+  "qa/tests/unit/test_forms_unit.py": 14,
+  "qa/tests/unit/test_services_unit.py": 5,
+  "qa/ui/test_ui_cart_and_auth.py": 9,
+  "qa/ui/test_ui_guest.py": 11,
+  "qa/ui/test_ui_quality.py": 16,
+  "qa/tests/unit/test_cart_unit.py": 16,
+  "qa/tests/unit/test_promo_unit.py": 5,
+  "qa/tests/unit/test_rates_cache.py": 3,
+  "qa/tests/unit/test_rental_calculations.py": 5,
+  "qa/tests/unit/test_validators.py": 25
+ }
+}

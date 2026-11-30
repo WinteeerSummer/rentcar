@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}Новости — RentCar{% endblock %}
+{% block meta_description %}Новости компании RentCar: новые автомобили, акции, советы по прокату и обслуживанию.{% endblock %}
+
+{% block content %}
+<h1>Новости</h1>
+
+{% if articles %}
+  <div class="article-list">
+    {% for article in articles %}
+      <article class="article-card" itemscope itemtype="https://schema.org/NewsArticle">
+        {% if article.image %}
+          <a href="{% url 'news:detail' article.pk %}" tabindex="-1" aria-hidden="true">
+            <img itemprop="image" src="{{ article.image.url }}" alt="" width="800" height="450" loading="lazy">
+          </a>
+        {% endif %}
+
+        <div class="article-card__body">
+          <h2 itemprop="headline">
+            <a href="{% url 'news:detail' article.pk %}" itemprop="url">{{ article.title }}</a>
+          </h2>
+
+          <p class="article-card__meta">
+            <time itemprop="datePublished" datetime="{{ article.published_at|date:'Y-m-d\TH:i' }}">{{ article.published_at|date:"d/m/Y" }}</time>
+          </p>
+
+          <p itemprop="description">{{ article.summary }}</p>
+
+          <a class="btn" href="{% url 'news:detail' article.pk %}">Читать далее
+            <svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></a>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+
+  {# ─── Пагинация ─────────────────────────────────────────────────── #}
+  {% if is_paginated %}
+    <nav class="pagination" aria-label="Страницы новостей">
+      {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}">← Назад</a>
+      {% endif %}
+
+      <span>Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
+
+      {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}">Вперёд →</a>
+      {% endif %}
+    </nav>
+  {% endif %}
+
+{% else %}
+  <p>Новостей пока нет.</p>
+{% endif %}
+{% endblock %}

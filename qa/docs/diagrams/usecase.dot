@@ -1,0 +1,16 @@
+digraph UC {
+  rankdir=LR; fontname="DejaVu Sans"; node [fontname="DejaVu Sans", fontsize=11]; edge [arrowhead=none];
+  subgraph cluster_sys { label="Система RentCar"; style=rounded; color="#888888";
+    node [shape=ellipse, style=filled, fillcolor="#eef3fb", color="#4a6fa5"];
+    ur1 [label="UR-01\nПросмотр каталога\n(поиск, фильтр, карточка)"];
+    ur2 [label="UR-02\nПрокат через корзину\n(промокод, оплата)"];
+    ur3 [label="UR-03\nПрокат с карточки\nи «Мои прокаты»"];
+    ur4 [label="UR-04\nРегистрация и вход"];
+    ur5 [label="UR-05\nУправление прокатами\n(статусы, занятость авто)"];
+  }
+  node [shape=box, style="rounded,filled", fillcolor="#fff5dc", color="#b08900"];
+  guest [label="Гость"]; client [label="Клиент"]; staff [label="Сотрудник"];
+  guest -> ur1; guest -> ur2; guest -> ur4;
+  client -> ur1; client -> ur2; client -> ur3; client -> ur4;
+  staff -> ur5; staff -> ur1;
+}

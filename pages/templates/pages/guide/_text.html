@@ -1,0 +1,76 @@
+<section id="g-text" class="guide-section" aria-labelledby="g-text-title">
+  <h2 id="g-text-title">2. Семантика текста, цитаты, листинг</h2>
+
+  <h3>Выделение текста</h3>
+  <div class="demo">
+    <p><strong>strong</strong> — важная информация: <strong>Возраст арендатора — от 18 лет.</strong> Скринридер читает такой текст с усилением.</p>
+    <p><em>em</em> — смысловое (интонационное) ударение: «Я <em>не</em> говорил, что автомобиль свободен» ≠ «Я не говорил, что <em>автомобиль</em> свободен».
+      Скринридер меняет интонацию.</p>
+    <p><b>b</b> — просто визуально выделенный текст без важности (ключевое слово); <i>i</i> — текст «другим голосом»: термин, название, мысль, например, <i lang="en">rent a car</i>.</p>
+    <p><mark>mark</mark> — подсветка найденного: поиск по слову <mark>прокат</mark>.</p>
+    <p><small>small — мелкий шрифт для оговорок, уточнений и юридической информации: © RentCar, цены указаны без учёта залога.</small></p>
+    <p><abbr title="Комплексное автомобильное страхование">КАСКО</abbr> — тег abbr с расшифровкой в атрибуте title (всплывает при наведении).</p>
+    <p>Скидка: <del>100 руб.</del> <ins>90 руб.</ins> за сутки. Формула: H<sub>2</sub>O, 10<sup>3</sup>.</p>
+    <p>Клавиши: <kbd>Ctrl</kbd> + <kbd>F5</kbd>. Вывод программы: <samp>Прокат оформлен</samp>. Переменная <var>days_count</var>. Код: <code>total = price * days</code>.</p>
+    <p>Для скринридера: <a href="#g-text">ссылка <span class="visually-hidden">на раздел «Семантика текста»</span></a> —
+      текст внутри <code>.visually-hidden</code> не виден на экране, но озвучивается.</p>
+  </div>
+
+  <h3>Цитаты: q и blockquote, cite как тег и как атрибут</h3>
+  <div class="demo">
+    <p>Строчная цитата <code>&lt;q&gt;</code> — браузер сам добавляет кавычки:
+      <q cite="https://ru.wikisource.org/wiki/Я_помню_чудное_мгновенье">Я помню чудное мгновенье</q>.</p>
+    <!-- Кавычки зависят от языка цитаты: CSS-селекторы q:lang(ru), q:lang(en), q:lang(de) в lr2.css -->
+    <p>Те же теги <code>q</code> с другим языком (<code>lang</code>): <q lang="en">Hello, world</q> (en),
+      <q lang="de">Guten Tag</q> (de), <q lang="ru">Добрый день</q> (ru).</p>
+    <!-- blockquote — блочная цитата (с отступом, кавычек нет); атрибут cite содержит URL источника и НЕ виден на странице -->
+    <blockquote cite="https://ru.wikisource.org/wiki/Я_помню_чудное_мгновенье">
+      <p>Я помню чудное мгновенье:<br>
+        Передо мной явилась ты,<br>
+        Как мимолетное виденье,<br>
+        Как гений чистой красоты.</p>
+      <!-- Тег cite виден на странице: название произведения или имя автора -->
+      <footer>— <cite>А. С. Пушкин, «Я помню чудное мгновенье»</cite></footer>
+    </blockquote>
+  </div>
+  <p>Общее у <code>q</code> и <code>blockquote</code>: оба — цитаты и оба имеют атрибут <code>cite</code> (URL источника, не отображается).
+    Разница: <code>q</code> — внутри строки (кавычки ставит браузер), <code>blockquote</code> — отдельный блок.
+    <code>cite</code> как <em>тег</em> виден (название работы), как <em>атрибут</em> — нет.</p>
+
+  <h3>Четверостишие: br и wbr, pre</h3>
+  <div class="demo">
+    <p class="poem">
+      Я помню чудное мгновенье:<br>
+      Передо мной явилась ты,<br>
+      Как мимолетное виденье,<br>
+      Как гений чистой красоты.
+    </p>
+    <p>Слово с потенциальным переносом (<code>&lt;wbr&gt;</code> — «здесь строку можно разорвать, если не помещается»):
+      Высоко<wbr>превосхо<wbr>дительство,
+      <code>https://rentcar.example.com/<wbr>cars/<wbr>statistics/<wbr>chart.png</code>.</p>
+  </div>
+  <p><code>&lt;br&gt;</code> — принудительный разрыв строки (всегда). <code>&lt;wbr&gt;</code> — разрыв только при необходимости.
+    <code>&lt;pre&gt;</code> сохраняет <strong>все пробелы и переводы строк</strong> текста и выводит моноширинным шрифтом, <code>br</code> — только разрывает строку.</p>
+  <div class="demo">
+    <p class="demo-title">pre: пробелы сохранены</p>
+<pre>Авто        Суток      Сумма
+Camry         3        270.00
+RAV4          2        240.00</pre>
+  </div>
+
+  <h3>Листинг кода: pre + code</h3>
+  <p>Теги <code>&lt;listing&gt;</code> и <code>&lt;xmp&gt;</code> устарели — используйте <code>&lt;pre&gt;&lt;code&gt;</code>.</p>
+<pre><code>{% filter force_escape %}def calculate_total(daily_price, days, discount=0):
+    """Сумма проката с учётом скидки."""
+    total = daily_price * days
+    return total - total * discount / 100
+{% endfilter %}</code></pre>
+
+  <h3>Дата и время, адрес</h3>
+  <div class="demo">
+    <p>Сегодня <time datetime="{{ current_datetime_local|date:'Y-m-d' }}">{{ current_datetime_local|date:"d/m/Y" }}</time>,
+      сейчас <time datetime="{{ current_datetime_local|date:'Y-m-d\TH:i' }}">{{ current_datetime_local|date:"H:i" }}</time>.
+      Прокат длится <time datetime="P3D">3 суток</time>.</p>
+    <address>RentCar, г. Минск, ул. Ленина, 47, <a href="tel:+375291234567">+375 (29) 123-45-67</a></address>
+  </div>
+</section>

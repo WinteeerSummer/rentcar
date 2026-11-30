@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}Промокоды и купоны — RentCar{% endblock %}
+{% block meta_description %}Действующие промокоды и купоны RentCar на скидку при прокате автомобилей, а также архив прошедших акций.{% endblock %}
+
+{% block content %}
+<h1>Промокоды и купоны</h1>
+
+{# ─── Действующие ──────────────────────────────────────────────────────── #}
+<section aria-labelledby="promo-active-title">
+  <h2 id="promo-active-title">Действующие</h2>
+
+  {% if active_promos %}
+    <div class="table-scroll">
+      <table class="promo-table">
+        <caption>Промокоды, которые можно применить сейчас</caption>
+        <thead>
+          <tr>
+            <th scope="col">Промокод</th>
+            <th scope="col" class="num">Скидка</th>
+            <th scope="col">Описание</th>
+            <th scope="col">Действует до</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for promo in active_promos %}
+            <tr itemscope itemtype="https://schema.org/Offer">
+              <th scope="row"><code itemprop="name">{{ promo.code }}</code></th>
+              <td class="num">{{ promo.discount_pct }}%</td>
+              <td itemprop="description">{{ promo.description|default:"—" }}</td>
+              <td>
+                <meta itemprop="validFrom" content="{{ promo.valid_from|date:'Y-m-d' }}">
+                <time itemprop="validThrough" datetime="{{ promo.valid_to|date:'Y-m-d' }}">{{ promo.valid_to|date:"d/m/Y" }}</time>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p>Активных промокодов нет.</p>
+  {% endif %}
+</section>
+
+{# ─── Архив ────────────────────────────────────────────────────────────── #}
+{% if archived_promos %}
+  <section aria-labelledby="promo-archive-title">
+    <h2 id="promo-archive-title">Архив</h2>
+    <div class="table-scroll">
+      <table class="promo-table promo-table--archived">
+        <caption>Прошедшие и неактивные промокоды</caption>
+        <thead>
+          <tr>
+            <th scope="col">Промокод</th>
+            <th scope="col" class="num">Скидка</th>
+            <th scope="col">Описание</th>
+            <th scope="col">Действовал до</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for promo in archived_promos %}
+            <tr>
+              <th scope="row"><code>{{ promo.code }}</code></th>
+              <td class="num">{{ promo.discount_pct }}%</td>
+              <td>{{ promo.description|default:"—" }}</td>
+              <td><time datetime="{{ promo.valid_to|date:'Y-m-d' }}">{{ promo.valid_to|date:"d/m/Y" }}</time></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+{% endif %}
+
+<p><a class="btn" href="{% url 'cart:detail' %}">Применить промокод в корзине</a></p>
+{% endblock %}

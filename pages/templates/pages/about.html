@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}О компании — RentCar{% endblock %}
+{% block meta_description %}О компании RentCar: история по годам, реквизиты, сертификат и видео о прокате автомобилей в Минске.{% endblock %}
+
+{% block content %}
+<article itemscope itemtype="https://schema.org/Organization">
+  <h1>О компании <span itemprop="name">RentCar</span></h1>
+
+  {% if company %}
+    {% if company.logo %}
+      <p><img itemprop="logo" src="{{ company.logo.url }}" alt="Логотип RentCar" width="480" height="128"></p>
+    {% endif %}
+
+    <!-- Якоря: ссылки на разделы страницы (href="#id") -->
+    <nav aria-label="Содержание страницы">
+      <ul class="chips">
+        <li><a href="#about-text">О нас</a></li>
+        <li><a href="#about-video">Видео</a></li>
+        <li><a href="#about-history">История</a></li>
+        <li><a href="#about-requisites">Реквизиты</a></li>
+        <li><a href="#about-certificate">Сертификат</a></li>
+      </ul>
+    </nav>
+
+    <section id="about-text" aria-labelledby="about-text-title">
+      <h2 id="about-text-title">О нас</h2>
+      <div itemprop="description">{{ company.text|linebreaks }}</div>
+    </section>
+
+    <!-- Видео о компании: элемент video с несколькими источниками, постером и субтитрами -->
+    <section id="about-video" class="about-media" aria-labelledby="about-video-title">
+      <h2 id="about-video-title">Видео о нас</h2>
+      <video controls preload="metadata" width="640" height="360" poster="{% static 'video/promo-poster.jpg' %}">
+        <source src="{% static 'video/promo.webm' %}" type="video/webm">
+        <source src="{% static 'video/promo.mp4' %}" type="video/mp4">
+        <track kind="subtitles" src="{% static 'video/promo.ru.vtt' %}" srclang="ru" label="Русский" default>
+        <track kind="subtitles" src="{% static 'video/promo.en.vtt' %}" srclang="en" label="English">
+        <p>Ваш браузер не поддерживает воспроизведение видео.
+          <a href="{% static 'video/promo.mp4' %}" download>Скачать видео</a>.</p>
+      </video>
+      {% if company.video_url %}
+        <p><a href="{{ company.video_url }}" target="_blank" rel="noopener noreferrer">Смотреть видео на внешнем сайте</a></p>
+      {% endif %}
+    </section>
+
+    {% if company.history.all %}
+      <section id="about-history" aria-labelledby="about-history-title">
+        <h2 id="about-history-title">История компании по годам</h2>
+        <div class="table-scroll">
+          <table>
+            <caption>Ключевые события</caption>
+            <thead>
+              <tr>
+                <th scope="col" class="num">Год</th>
+                <th scope="col">Событие</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for event in company.history.all %}
+                <tr>
+                  <th scope="row" class="num">{{ event.year }}</th>
+                  <td>{{ event.description }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    {% endif %}
+
+    {% if company.requisites %}
+      <section id="about-requisites" aria-labelledby="about-requisites-title">
+        <h2 id="about-requisites-title">Реквизиты</h2>
+        <!-- pre сохраняет все пробелы и переводы строк -->
+        <pre>{{ company.requisites }}</pre>
+      </section>
+    {% endif %}
+
+    {% if company.certificate %}
+      <section id="about-certificate" aria-labelledby="about-certificate-title">
+        <h2 id="about-certificate-title">Сертификат</h2>
+        <!-- Сертификат: пока только текст, без оформления стилями -->
+        <p>{{ company.certificate|linebreaksbr }}</p>
+      </section>
+    {% endif %}
+
+  {% else %}
+    <p>Информация о компании ещё не добавлена.</p>
+  {% endif %}
+</article>
+{% endblock %}

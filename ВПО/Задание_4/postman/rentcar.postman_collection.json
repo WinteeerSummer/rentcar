@@ -1,0 +1,2277 @@
+{
+  "info": {
+    "name": "RentCar API (ЛР по тестированию)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Проверки всех эндпоинтов из вариантов использования: позитивные, негативные, права доступа, связывание запросов."
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.collectionVariables.set('today', new Date().toISOString().slice(0, 10));",
+          "const t = pm.cookies.get('csrftoken'); if (t) { pm.collectionVariables.set('csrf', t); }"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const t = pm.cookies.get('csrftoken'); if (t) { pm.collectionVariables.set('csrf', t); }"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "csrf",
+      "value": ""
+    },
+    {
+      "key": "car_id",
+      "value": "1"
+    },
+    {
+      "key": "rental_id",
+      "value": "1"
+    },
+    {
+      "key": "new_id",
+      "value": ""
+    },
+    {
+      "key": "today",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "00 Подготовка",
+      "item": [
+        {
+          "name": "API-01 GET /users/login/ — страница входа и CSRF-cookie",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Referer",
+                "value": "{{base_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/users/login/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users",
+                "login",
+                ""
+              ],
+              "query": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код ответа 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Тело содержит «Вход»\", () => pm.expect(pm.response.text()).to.include(\"Вход\"));",
+                  "pm.test(\"Установлена cookie csrftoken\", () => pm.expect(pm.cookies.has(\"csrftoken\")).to.be.true);",
+                  "pm.test(\"Время ответа < 3000 мс\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "01 Каталог (гость, позитивные)",
+      "item": [
+        {
+          "name": "API-02 GET /cars/ — каталог открыт без авторизации",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Referer",
+                "value": "{{base_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/cars/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "cars",
+                ""
+              ],
+              "query": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код ответа 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Тело содержит «Каталог автомобилей»\", () => pm.expect(pm.response.text()).to.include(\"Каталог автомобилей\"));",
+                  "pm.test(\"Связывание: car_id из тела ответа\", () => { const m = pm.response.text().match(new RegExp(\"/cars/(\\\\d+)/\")); pm.expect(m, \"значение найдено\").to.not.be.null; pm.collectionVariables.set(\"car_id\", m[1]); });",
+                  "pm.test(\"Время ответа < 3000 мс\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-03 GET /cars/?q=audi — поиск",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Referer",
+                "value": "{{base_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/cars/?q=audi",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "cars",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "audi"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код ответа 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Тело содержит «Audi»\", () => pm.expect(pm.response.text()).to.include(\"Audi\"));",
+                  "pm.test(\"Тело не содержит «Volvo»\", () => pm.expect(pm.response.text()).to.not.include(\"Volvo\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-04 GET /cars/{{car_id}}/ — карточка автомобиля",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Referer",
+                "value": "{{base_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/cars/{{car_id}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "cars",
+                "{{car_id}}",
+                ""
+              ],
+              "query": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код ответа 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Тело содержит «Добавить в корзину»\", () => pm.expect(pm.response.text()).to.include(\"Добавить в корзину\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-05 GET /contacts/api/employees/ — JSON-список сотрудников",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Referer",
+                "value": "{{base_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/contacts/api/employees/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "contacts",
+                "api",
+                "employees",
+                ""
+              ],
+              "query": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код ответа 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Content-Type содержит application/json\", () => pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.include(\"application/json\"));",
+                  "pm.test(\"JSON: ok = True\", () => pm.expect(_.get(pm.response.json(), \"ok\")).to.eql(true));",
+                  "pm.test(\"JSON: employees — массив\", () => pm.expect(_.get(pm.response.json(), \"employees\")).to.be.an(\"array\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 Негативные (без авторизации)",
+      "item": [
+        {
+          "name": "API-06 GET /cars/?page=999 — несуществующая страница -> 404",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Referer",
+                "value": "{{base_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/cars/?page=999",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "cars",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "999"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код ответа 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-07 GET /cars/999999/ — несуществующий автомобиль -> 404",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Referer",
+                "value": "{{base_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/cars/999999/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "cars",
+                "999999",
+                ""
+              ],
+              "query": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код ответа 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-08 GET /несуществующий/ — ручки нет -> 404",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Referer",
+                "value": "{{base_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/no/such/endpoint/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "no",
+                "such",
+                "endpoint",
+                ""
+              ],
+              "query": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код ответа 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Тело не содержит «Traceback»\", () => pm.expect(pm.response.text()).to.not.include(\"Traceback\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-09 GET /cars/my/ без входа -> 302 на /users/login/",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Referer",
+                "value": "{{base_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/cars/my/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "cars",
+                "my",
+                ""
+              ],
+              "query": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код ответа 302\", () => pm.response.to.have.status(302));",
+                  "pm.test(\"Заголовок Location ~ /^/users/login//\", () => pm.expect(pm.response.headers.get(\"Location\") || \"\").to.match(new RegExp(\"^/users/login/\")));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "API-10 GET /cart/payment/ без входа -> 302 на вход",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Referer",
+                "value": "{{base_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/cart/payment/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "cart",
+                "payment",
+                ""
+              ],
+              "query": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код ответа 302\", () => pm.response.to.have.status(302));",
+                  "pm.test(\"Заголовок Location ~ /^/users/login//\", () => pm.expect(pm.response.headers.get(\"Location\") || \"\").to.match(new RegExp(\"^/users/login/\")));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "API-11 POST /contacts/api/employees/add/ без входа -> 403 JSON",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Referer",
+                "value": "{{base_url}}/"
+              },
+              {
+                "key": "X-CSRFToken",
+                "value": "{{csrf}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/contacts/api/employees/add/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "contacts",
+                "api",
+                "employees",
+                "add",
+                ""
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"full_name\": \"Иванов Иван\", \"description\": \"тест\", \"phone\": \"80291112233\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код ответа 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"JSON: ok = False\", () => pm.expect(_.get(pm.response.json(), \"ok\")).to.eql(false));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-12 POST /cart/clear/ без CSRF-токена -> 403",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Referer",
+                "value": "{{base_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/cart/clear/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "cart",
+                "clear",
+                ""
+              ],
+              "query": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код ответа 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-13 GET /cart/add/{{car_id}}/ — метод не разрешён -> 405",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Referer",
+                "value": "{{base_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/cart/add/{{car_id}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "cart",
+                "add",
+                "{{car_id}}",
+                ""
+              ],
+              "query": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код ответа 405\", () => pm.response.to.have.status(405));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 Вход клиента",
+      "item": [
+        {
+          "name": "API-14 POST /users/login/ неверный пароль -> 200 с сообщением",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Referer",
+                "value": "{{base_url}}/"
+              },
+              {
+                "key": "X-CSRFToken",
+                "value": "{{csrf}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/users/login/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users",
+                "login",
+                ""
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "username",
+                  "value": "qa_client"
+                },
+                {
+                  "key": "password",
+                  "value": "wrong-password"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код ответа 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Тело содержит «Неверный логин или пароль»\", () => pm.expect(pm.response.text()).to.include(\"Неверный логин или пароль\"));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "API-15 POST /users/login/ верные данные -> 302 на главную",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Referer",
+                "value": "{{base_url}}/"
+              },
+              {
+                "key": "X-CSRFToken",
+                "value": "{{csrf}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/users/login/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users",
+                "login",
+                ""
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "username",
+                  "value": "qa_client"
+                },
+                {
+                  "key": "password",
+                  "value": "QaPass-12345"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код ответа 302\", () => pm.response.to.have.status(302));",
+                  "pm.test(\"Заголовок Location ~ /^/$/\", () => pm.expect(pm.response.headers.get(\"Location\") || \"\").to.match(new RegExp(\"^/$\")));",
+                  "pm.test(\"Установлена cookie sessionid\", () => pm.expect(pm.cookies.has(\"sessionid\")).to.be.true);"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 Корзина, промокод, оплата (клиент)",
+      "item": [
+        {
+          "name": "API-16 POST /cart/add/{{car_id}}/ — добавить в корзину",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Referer",
+                "value": "{{base_url}}/"
+              },
+              {
+                "key": "X-CSRFToken",
+                "value": "{{csrf}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/cart/add/{{car_id}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "cart",
+                "add",
+                "{{car_id}}",
+                ""
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "next",
+                  "value": "/cart/"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код ответа 302\", () => pm.response.to.have.status(302));",
+                  "pm.test(\"Заголовок Location ~ /^/cart//\", () => pm.expect(pm.response.headers.get(\"Location\") || \"\").to.match(new RegExp(\"^/cart/\")));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "API-17 GET /cart/ — автомобиль в корзине",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Referer",
+                "value": "{{base_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/cart/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "cart",
+                ""
+              ],
+              "query": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код ответа 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Тело содержит «Корзина заказа»\", () => pm.expect(pm.response.text()).to.include(\"Корзина заказа\"));",
+                  "pm.test(\"Тело содержит «Выбранные автомобили»\", () => pm.expect(pm.response.text()).to.include(\"Выбранные автомобили\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-18 POST /cart/promo/ просроченный код",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Referer",
+                "value": "{{base_url}}/"
+              },
+              {
+                "key": "X-CSRFToken",
+                "value": "{{csrf}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/cart/promo/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "cart",
+                "promo",
+                ""
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "code",
+                  "value": "QAOLD"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код ответа 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Тело содержит «истёк»\", () => pm.expect(pm.response.text()).to.include(\"истёк\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-19 POST /cart/promo/ действующий код QA10",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Referer",
+                "value": "{{base_url}}/"
+              },
+              {
+                "key": "X-CSRFToken",
+                "value": "{{csrf}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/cart/promo/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "cart",
+                "promo",
+                ""
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "code",
+                  "value": "QA10"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код ответа 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Тело содержит «применён»\", () => pm.expect(pm.response.text()).to.include(\"применён\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-20 POST /cart/payment/ неверный номер карты -> 200 с ошибкой",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Referer",
+                "value": "{{base_url}}/"
+              },
+              {
+                "key": "X-CSRFToken",
+                "value": "{{csrf}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/cart/payment/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "cart",
+                "payment",
+                ""
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "issue_date",
+                  "value": "{{today}}"
+                },
+                {
+                  "key": "card_holder",
+                  "value": "Ivan Ivanov"
+                },
+                {
+                  "key": "card_number",
+                  "value": "1234"
+                },
+                {
+                  "key": "expiry",
+                  "value": "12/35"
+                },
+                {
+                  "key": "cvv",
+                  "value": "123"
+                },
+                {
+                  "key": "agree",
+                  "value": "on"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код ответа 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Тело содержит «16 цифр»\", () => pm.expect(pm.response.text()).to.include(\"16 цифр\"));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "API-21 POST /cart/payment/ верные данные -> 302 на «Мои прокаты»",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Referer",
+                "value": "{{base_url}}/"
+              },
+              {
+                "key": "X-CSRFToken",
+                "value": "{{csrf}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/cart/payment/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "cart",
+                "payment",
+                ""
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "issue_date",
+                  "value": "{{today}}"
+                },
+                {
+                  "key": "card_holder",
+                  "value": "Ivan Ivanov"
+                },
+                {
+                  "key": "card_number",
+                  "value": "4111 1111 1111 1111"
+                },
+                {
+                  "key": "expiry",
+                  "value": "12/35"
+                },
+                {
+                  "key": "cvv",
+                  "value": "123"
+                },
+                {
+                  "key": "agree",
+                  "value": "on"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код ответа 302\", () => pm.response.to.have.status(302));",
+                  "pm.test(\"Заголовок Location ~ /^/cars/my//\", () => pm.expect(pm.response.headers.get(\"Location\") || \"\").to.match(new RegExp(\"^/cars/my/\")));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "API-22 GET /cars/my/ — оформленный прокат со статусом «Активен»",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Referer",
+                "value": "{{base_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/cars/my/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "cars",
+                "my",
+                ""
+              ],
+              "query": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код ответа 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Тело содержит «Активен»\", () => pm.expect(pm.response.text()).to.include(\"Активен\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "05 Права доступа и IDOR (клиент)",
+      "item": [
+        {
+          "name": "API-23 GET /cars/staff/rentals/ обычным пользователем -> 403",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Referer",
+                "value": "{{base_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/cars/staff/rentals/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "cars",
+                "staff",
+                "rentals",
+                ""
+              ],
+              "query": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код ответа 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-24 GET /cars/staff/clients/1/ (чужая карточка, подмена id) -> 403",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Referer",
+                "value": "{{base_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/cars/staff/clients/1/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "cars",
+                "staff",
+                "clients",
+                "1",
+                ""
+              ],
+              "query": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код ответа 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-25 POST /cars/staff/rentals/1/status/ обычным пользователем -> 403",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Referer",
+                "value": "{{base_url}}/"
+              },
+              {
+                "key": "X-CSRFToken",
+                "value": "{{csrf}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/cars/staff/rentals/1/status/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "cars",
+                "staff",
+                "rentals",
+                "1",
+                "status",
+                ""
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "status",
+                  "value": "returned"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код ответа 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "API-26 GET /cars/my/?client=1&user=2 — подмена идентификатора не раскрывает чужие данные",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Referer",
+                "value": "{{base_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/cars/my/?client=1&user=2&id=2",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "cars",
+                "my",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "client",
+                  "value": "1"
+                },
+                {
+                  "key": "user",
+                  "value": "2"
+                },
+                {
+                  "key": "id",
+                  "value": "2"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код ответа 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Тело не содержит «Посторонний»\", () => pm.expect(pm.response.text()).to.not.include(\"Посторонний\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-27 POST /users/logout/ — выход",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Referer",
+                "value": "{{base_url}}/"
+              },
+              {
+                "key": "X-CSRFToken",
+                "value": "{{csrf}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/users/logout/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users",
+                "logout",
+                ""
+              ],
+              "query": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код ответа 302\", () => pm.response.to.have.status(302));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "API-28 GET /cars/my/ после выхода -> 302 на вход",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Referer",
+                "value": "{{base_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/cars/my/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "cars",
+                "my",
+                ""
+              ],
+              "query": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код ответа 302\", () => pm.response.to.have.status(302));",
+                  "pm.test(\"Заголовок Location ~ /^/users/login//\", () => pm.expect(pm.response.headers.get(\"Location\") || \"\").to.match(new RegExp(\"^/users/login/\")));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 Сотрудник: управление прокатами и JSON-API",
+      "item": [
+        {
+          "name": "API-29 POST /users/login/ сотрудник",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Referer",
+                "value": "{{base_url}}/"
+              },
+              {
+                "key": "X-CSRFToken",
+                "value": "{{csrf}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/users/login/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users",
+                "login",
+                ""
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "username",
+                  "value": "qa_staff"
+                },
+                {
+                  "key": "password",
+                  "value": "QaPass-12345"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код ответа 302\", () => pm.response.to.have.status(302));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "API-30 GET /cars/staff/rentals/ — все прокаты",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Referer",
+                "value": "{{base_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/cars/staff/rentals/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "cars",
+                "staff",
+                "rentals",
+                ""
+              ],
+              "query": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код ответа 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Связывание: rental_id из тела ответа\", () => { const m = pm.response.text().match(new RegExp(\"/cars/staff/rentals/(\\\\d+)/status/\")); pm.expect(m, \"значение найдено\").to.not.be.null; pm.collectionVariables.set(\"rental_id\", m[1]); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-31 POST /cars/staff/rentals/{{rental_id}}/status/ -> returned",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Referer",
+                "value": "{{base_url}}/"
+              },
+              {
+                "key": "X-CSRFToken",
+                "value": "{{csrf}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/cars/staff/rentals/{{rental_id}}/status/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "cars",
+                "staff",
+                "rentals",
+                "{{rental_id}}",
+                "status",
+                ""
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "status",
+                  "value": "returned"
+                },
+                {
+                  "key": "next",
+                  "value": "/cars/staff/rentals/"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код ответа 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Тело содержит «изменён на»\", () => pm.expect(pm.response.text()).to.include(\"изменён на\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-32 POST /contacts/api/employees/add/ корректные данные -> 201",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Referer",
+                "value": "{{base_url}}/"
+              },
+              {
+                "key": "X-CSRFToken",
+                "value": "{{csrf}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/contacts/api/employees/add/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "contacts",
+                "api",
+                "employees",
+                "add",
+                ""
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"full_name\": \"Иванов Пётр Сергеевич\", \"description\": \"Выдача автомобилей\", \"phone\": \"80291112233\", \"email\": \"p@i.by\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код ответа 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"JSON: ok = True\", () => pm.expect(_.get(pm.response.json(), \"ok\")).to.eql(true));",
+                  "pm.test(\"JSON: employee.phone = +375 (29) 111-22-33\", () => pm.expect(_.get(pm.response.json(), \"employee.phone\")).to.eql(\"+375 (29) 111-22-33\"));",
+                  "pm.test(\"Связывание: new_id из JSON\", () => { const v = _.get(pm.response.json(), \"employee.id\"); pm.expect(v).to.exist; pm.collectionVariables.set(\"new_id\", String(v)); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-33 POST /contacts/api/employees/add/ некорректное ФИО -> 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Referer",
+                "value": "{{base_url}}/"
+              },
+              {
+                "key": "X-CSRFToken",
+                "value": "{{csrf}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/contacts/api/employees/add/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "contacts",
+                "api",
+                "employees",
+                "add",
+                ""
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"full_name\": \"Иванов\", \"description\": \"тест\", \"phone\": \"80291112233\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код ответа 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"JSON: ok = False\", () => pm.expect(_.get(pm.response.json(), \"ok\")).to.eql(false));",
+                  "pm.test(\"JSON содержит errors.full_name\", () => pm.expect(_.get(pm.response.json(), \"errors.full_name\")).to.exist);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-34 GET /contacts/api/employees/ — новый сотрудник в списке",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Referer",
+                "value": "{{base_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/contacts/api/employees/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "contacts",
+                "api",
+                "employees",
+                ""
+              ],
+              "query": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код ответа 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"JSON содержит текст «Иванов»\", () => pm.expect(JSON.stringify(pm.response.json())).to.include(\"Иванов\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-35 POST /users/logout/ — выход сотрудника",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Referer",
+                "value": "{{base_url}}/"
+              },
+              {
+                "key": "X-CSRFToken",
+                "value": "{{csrf}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/users/logout/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users",
+                "logout",
+                ""
+              ],
+              "query": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код ответа 302\", () => pm.response.to.have.status(302));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 Известные дефекты (ожидаемо красные до исправления)",
+      "item": [
+        {
+          "name": "API-36 [DEF-01] POST /users/login/?next=http://evil.example/ не должен вести на внешний сайт",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Referer",
+                "value": "{{base_url}}/"
+              },
+              {
+                "key": "X-CSRFToken",
+                "value": "{{csrf}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/users/login/?next=http://evil.example/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users",
+                "login",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "next",
+                  "value": "http://evil.example/"
+                }
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "username",
+                  "value": "qa_client"
+                },
+                {
+                  "key": "password",
+                  "value": "QaPass-12345"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код ответа 302\", () => pm.response.to.have.status(302));",
+                  "pm.test(\"Заголовок Location !~ /evil\\.example/\", () => pm.expect(pm.response.headers.get(\"Location\") || \"\").to.not.match(new RegExp(\"evil\\\\.example\")));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "API-37 POST /users/logout/ — подготовка к следующей проверке (анонимный посетитель)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Referer",
+                "value": "{{base_url}}/"
+              },
+              {
+                "key": "X-CSRFToken",
+                "value": "{{csrf}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/users/logout/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users",
+                "logout",
+                ""
+              ],
+              "query": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код ответа 302\", () => pm.response.to.have.status(302));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "API-38 [DEF-07] GET /cars/statistics/ анонимом -> должен вести на /users/login/",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Referer",
+                "value": "{{base_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/cars/statistics/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "cars",
+                "statistics",
+                ""
+              ],
+              "query": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Заголовок Location ~ /^/users/login//\", () => pm.expect(pm.response.headers.get(\"Location\") || \"\").to.match(new RegExp(\"^/users/login/\")));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "API-39 [DEF-08] 404 должна содержать навигацию сайта",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Referer",
+                "value": "{{base_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/no/such/endpoint/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "no",
+                "such",
+                "endpoint",
+                ""
+              ],
+              "query": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код ответа 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Тело содержит «Каталог»\", () => pm.expect(pm.response.text()).to.include(\"Каталог\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "08 Новый клиент: регистрация и прокат со страницы автомобиля",
+      "item": [
+        {
+          "name": "API-40 POST /users/register/ неверные email и телефон -> 200 с ошибками",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Referer",
+                "value": "{{base_url}}/"
+              },
+              {
+                "key": "X-CSRFToken",
+                "value": "{{csrf}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/users/register/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users",
+                "register",
+                ""
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "username",
+                  "value": "bad{{$timestamp}}"
+                },
+                {
+                  "key": "email",
+                  "value": "bad"
+                },
+                {
+                  "key": "phone",
+                  "value": "123"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код ответа 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Тело содержит «правильный адрес электронной почты»\", () => pm.expect(pm.response.text()).to.include(\"правильный адрес электронной почты\"));",
+                  "pm.test(\"Тело содержит «Введите номер в формате»\", () => pm.expect(pm.response.text()).to.include(\"Введите номер в формате\"));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "API-41 POST /users/register/ корректные данные -> 302, вход выполнен",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Referer",
+                "value": "{{base_url}}/"
+              },
+              {
+                "key": "X-CSRFToken",
+                "value": "{{csrf}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/users/register/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users",
+                "register",
+                ""
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "username",
+                  "value": "newbie{{$timestamp}}"
+                },
+                {
+                  "key": "first_name",
+                  "value": "Анна"
+                },
+                {
+                  "key": "last_name",
+                  "value": "Орлова"
+                },
+                {
+                  "key": "email",
+                  "value": "anna{{$timestamp}}@example.com"
+                },
+                {
+                  "key": "phone",
+                  "value": "+375 (29) 555-44-33"
+                },
+                {
+                  "key": "birth_date",
+                  "value": "1995-04-12"
+                },
+                {
+                  "key": "address",
+                  "value": "Минск"
+                },
+                {
+                  "key": "password1",
+                  "value": "Str0ng-Pass-77"
+                },
+                {
+                  "key": "password2",
+                  "value": "Str0ng-Pass-77"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код ответа 302\", () => pm.response.to.have.status(302));",
+                  "pm.test(\"Заголовок Location ~ /^/$/\", () => pm.expect(pm.response.headers.get(\"Location\") || \"\").to.match(new RegExp(\"^/$\")));",
+                  "pm.test(\"Установлена cookie sessionid\", () => pm.expect(pm.cookies.has(\"sessionid\")).to.be.true);"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "API-42 GET /users/profile/ — личный кабинет нового клиента",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Referer",
+                "value": "{{base_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/users/profile/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users",
+                "profile",
+                ""
+              ],
+              "query": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код ответа 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Тело содержит «Личный кабинет»\", () => pm.expect(pm.response.text()).to.include(\"Личный кабинет\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-43 GET /cars/{{car_id}}/rent/ — форма оформления проката",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Referer",
+                "value": "{{base_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/cars/{{car_id}}/rent/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "cars",
+                "{{car_id}}",
+                "rent",
+                ""
+              ],
+              "query": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код ответа 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Тело содержит «Оформить прокат»\", () => pm.expect(pm.response.text()).to.include(\"Оформить прокат\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-44 POST /cars/{{car_id}}/rent/ дата выдачи в прошлом -> 200 с ошибкой",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Referer",
+                "value": "{{base_url}}/"
+              },
+              {
+                "key": "X-CSRFToken",
+                "value": "{{csrf}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/cars/{{car_id}}/rent/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "cars",
+                "{{car_id}}",
+                "rent",
+                ""
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "car",
+                  "value": "{{car_id}}"
+                },
+                {
+                  "key": "issue_date",
+                  "value": "2000-01-01"
+                },
+                {
+                  "key": "days_count",
+                  "value": "2"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код ответа 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Тело содержит «прошлом»\", () => pm.expect(pm.response.text()).to.include(\"прошлом\"));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "API-45 POST /cars/{{car_id}}/rent/ корректные данные -> 302 на «Мои прокаты»",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Referer",
+                "value": "{{base_url}}/"
+              },
+              {
+                "key": "X-CSRFToken",
+                "value": "{{csrf}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/cars/{{car_id}}/rent/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "cars",
+                "{{car_id}}",
+                "rent",
+                ""
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "car",
+                  "value": "{{car_id}}"
+                },
+                {
+                  "key": "issue_date",
+                  "value": "{{today}}"
+                },
+                {
+                  "key": "days_count",
+                  "value": "2"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код ответа 302\", () => pm.response.to.have.status(302));",
+                  "pm.test(\"Заголовок Location ~ /^/cars/my//\", () => pm.expect(pm.response.headers.get(\"Location\") || \"\").to.match(new RegExp(\"^/cars/my/\")));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "API-46 GET /cars/my/ — прокат нового клиента со статусом «Активен»",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Referer",
+                "value": "{{base_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/cars/my/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "cars",
+                "my",
+                ""
+              ],
+              "query": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код ответа 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Тело содержит «Активен»\", () => pm.expect(pm.response.text()).to.include(\"Активен\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-47 POST /users/logout/ — выход нового клиента",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Referer",
+                "value": "{{base_url}}/"
+              },
+              {
+                "key": "X-CSRFToken",
+                "value": "{{csrf}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/users/logout/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users",
+                "logout",
+                ""
+              ],
+              "query": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код ответа 302\", () => pm.response.to.have.status(302));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        }
+      ]
+    }
+  ]
+}

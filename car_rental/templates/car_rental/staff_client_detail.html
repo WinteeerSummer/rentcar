@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}{{ client.full_name }} — Профиль клиента{% endblock %}
+
+{% block content %}
+<h1>Профиль клиента</h1>
+
+{# ─── Данные клиента ──────────────────────────────────────────────────── #}
+<section>
+  <table class="stats-table">
+    <tr><th>ФИО</th><td>{{ client.full_name }}</td></tr>
+    <tr><th>Телефон</th><td>{{ client.phone }}</td></tr>
+    <tr><th>Адрес</th><td>{{ client.address|default:"—" }}</td></tr>
+    <tr><th>Дата рождения</th><td>{{ client.birth_date|date:"d/m/Y" }} ({{ client.age }} лет)</td></tr>
+    <tr><th>Логин</th><td>{{ client.user.username }}</td></tr>
+    <tr><th>Email</th><td>{{ client.user.email|default:"—" }}</td></tr>
+    <tr><th>Всего прокатов</th><td>{{ rentals.count }}</td></tr>
+    <tr><th>Потрачено всего</th><td><strong>{{ total_spent }} руб.</strong></td></tr>
+  </table>
+</section>
+
+{# ─── История прокатов клиента ────────────────────────────────────────── #}
+<section>
+  <h2>История прокатов</h2>
+
+  {% if rentals %}
+    <table class="rentals-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Автомобиль</th>
+          <th>Выдан</th>
+          <th>Дней</th>
+          <th>Возврат</th>
+          <th>Скидка</th>
+          <th>Штраф</th>
+          <th>Итого</th>
+          <th>Статус</th>
+          <th>Изменить статус</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for rental in rentals %}
+          <tr>
+            <td>{{ rental.pk }}</td>
+            <td>{{ rental.car.car_model }} ({{ rental.car.license_plate }})</td>
+            <td>{{ rental.issue_date|date:"d/m/Y" }}</td>
+            <td>{{ rental.days_count }}</td>
+            <td>{{ rental.expected_return_date|date:"d/m/Y" }}</td>
+            <td>{{ rental.discount_sum|default:"0" }} руб.</td>
+            <td>
+              {% if rental.fine_sum %}
+                <span style="color:red;">{{ rental.fine_sum }} руб.</span>
+              {% else %}—{% endif %}
+            </td>
+            <td><strong>{{ rental.total_sum }} руб.</strong></td>
+            <td>
+              {% if rental.status == 'active' %}
+                <span style="color:green;">{{ rental.get_status_display }}</span>
+              {% elif rental.status == 'returned' %}
+                <span style="color:steelblue;">{{ rental.get_status_display }}</span>
+              {% else %}
+                <span style="color:crimson;">{{ rental.get_status_display }}</span>
+              {% endif %}
+            </td>
+            <td>
+              <form method="post" action="{% url 'car_rental:staff_rental_status' rental.pk %}" style="display:inline;">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                <select name="status" onchange="this.form.submit()">
+                  {% for val, label in status_choices %}
+                    <option value="{{ val }}" {% if rental.status == val %}selected{% endif %}>{{ label }}</option>
+                  {% endfor %}
+                </select>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>У клиента пока нет прокатов.</p>
+  {% endif %}
+</section>
+
+<p>
+  <a href="{% url 'car_rental:staff_clients' %}">← Все клиенты</a>
+  &nbsp;|&nbsp;
+  <a href="{% url 'car_rental:staff_rentals' %}">Все прокаты</a>
+</p>
+{% endblock %}

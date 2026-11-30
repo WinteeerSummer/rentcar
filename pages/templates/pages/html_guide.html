@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Справочник HTML — теги и атрибуты сайта RentCar{% endblock %}
+{% block meta_description %}Справочник по HTML на примере сайта RentCar: семантическая вёрстка, микроданные, таблицы, формы, видео и аудио, глобальные атрибуты.{% endblock %}
+
+{% block content %}
+<h1 id="top">Справочник HTML: теги и атрибуты сайта</h1>
+<p>Страница для защиты лабораторной работы: каждый раздел показывает элемент «вживую» и поясняет, что он делает.
+  Исходный код этой страницы разбит на файлы <code>pages/templates/pages/guide/_*.html</code>.</p>
+
+<!-- Содержание: ссылки-якоря на разделы страницы -->
+<nav aria-label="Содержание справочника">
+  <ol class="toc">
+    <li><a href="#g-meta">Метаданные, иконка, title, HTTP</a></li>
+    <li><a href="#g-text">Семантика текста, цитаты, листинг</a></li>
+    <li><a href="#g-lists">Списки, ссылки и навигация</a></li>
+    <li><a href="#g-structure">Структура страницы и изображения</a></li>
+    <li><a href="#g-tables">Таблицы</a></li>
+    <li><a href="#g-forms">Формы и элементы управления</a></li>
+    <li><a href="#g-media">Видео, аудио, iframe</a></li>
+    <li><a href="#g-global">Глобальные атрибуты</a></li>
+  </ol>
+</nav>
+
+{% include "pages/guide/_meta.html" %}
+{% include "pages/guide/_text.html" %}
+{% include "pages/guide/_lists.html" %}
+{% include "pages/guide/_structure.html" %}
+{% include "pages/guide/_tables.html" %}
+{% include "pages/guide/_forms.html" %}
+{% include "pages/guide/_media.html" %}
+{% include "pages/guide/_global.html" %}
+
+<p><a href="#top">↑ Наверх</a></p>
+{% endblock %}

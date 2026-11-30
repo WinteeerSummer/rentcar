@@ -1,0 +1,52 @@
+{% comment %} ЛР2: анимация на главной (вариант 20 «Прокат автомобилей»): человек заходит в здание проката, пауза,
+   выезжает на автомобиле, останавливается, мигает фарами, появляется название компании и остаётся на экране.
+   Вся анимация выполнена средствами CSS (@keyframes в static/css/lr2.css), без JavaScript. {% endcomment %}
+<figure class="scene">
+  <svg class="scene__svg" viewBox="0 0 900 320" focusable="false" aria-hidden="true">
+    <rect class="scene__sky" width="900" height="250"/>
+    <circle class="scene__sun" cx="800" cy="60" r="28"/>
+    <g class="scene__cloud scene__cloud--1"><ellipse cx="120" cy="60" rx="46" ry="16"/><ellipse cx="150" cy="50" rx="30" ry="14"/><ellipse cx="95" cy="52" rx="26" ry="12"/></g>
+    <g class="scene__cloud scene__cloud--2"><ellipse cx="560" cy="40" rx="40" ry="13"/><ellipse cx="585" cy="32" rx="26" ry="11"/><ellipse cx="540" cy="34" rx="22" ry="10"/></g>
+
+    <rect class="scene__ground" y="250" width="900" height="70"/>
+    <path class="scene__lane" d="M0 290H900"/>
+
+    <!-- Здание проката -->
+    <g class="scene__building">
+      <rect class="scene__wall" x="260" y="120" width="300" height="130"/>
+      <rect class="scene__roof" x="250" y="108" width="320" height="16"/>
+      <rect class="scene__signboard" x="330" y="128" width="160" height="26" rx="4"/>
+      <text class="scene__sign" x="410" y="147" text-anchor="middle">ПРОКАТ АВТО</text>
+      <rect class="scene__window" x="276" y="160" width="50" height="34"/>
+      <rect class="scene__doorframe" x="282" y="196" width="46" height="54"/>
+      <rect class="scene__garage-in" x="370" y="155" width="180" height="95"/>
+    </g>
+
+    <!-- Автомобиль (внутри гаража, затем выезжает) -->
+    <g class="scene__car">
+      <rect class="scene__car-body" x="0" y="212" width="160" height="38" rx="9"/>
+      <path class="scene__car-roof" d="M32 214 L52 186 H112 L132 214 Z"/>
+      <path class="scene__car-glass" d="M42 212 L58 192 H78 V212 Z M84 212 V192 H108 L122 212 Z"/>
+      <rect class="scene__light" x="152" y="222" width="10" height="9" rx="3"/>
+      <polygon class="scene__beam" points="160,226 330,196 330,262"/>
+      <g class="scene__wheel" ><circle cx="38" cy="250" r="14"/><circle class="scene__hub" cx="38" cy="250" r="6"/><path class="scene__spoke" d="M38 238v24M26 250h24"/></g>
+      <g class="scene__wheel"><circle cx="126" cy="250" r="14"/><circle class="scene__hub" cx="126" cy="250" r="6"/><path class="scene__spoke" d="M126 238v24M114 250h24"/></g>
+    </g>
+
+    <!-- Гаражные ворота и дверь (открываются) -->
+    <rect class="scene__garage-door" x="370" y="155" width="180" height="95"/>
+    <rect class="scene__door" x="282" y="196" width="46" height="54"/>
+
+    <!-- Человек: идёт к зданию и заходит внутрь -->
+    <g class="scene__person">
+      <circle class="scene__head" cx="0" cy="198" r="8"/>
+      <rect class="scene__torso" x="-7" y="207" width="14" height="24" rx="5"/>
+      <path class="scene__leg scene__leg--a" d="M-3 230 L-3 250"/>
+      <path class="scene__leg scene__leg--b" d="M3 230 L3 250"/>
+    </g>
+
+    <text class="scene__name" x="450" y="92" text-anchor="middle">RentCar</text>
+    <text class="scene__slogan" x="450" y="118" text-anchor="middle">прокат автомобилей в Минске</text>
+  </svg>
+  <figcaption class="visually-hidden">Анимация: человек заходит в здание проката, затем выезжает на автомобиле, останавливается и мигает фарами.</figcaption>
+</figure>

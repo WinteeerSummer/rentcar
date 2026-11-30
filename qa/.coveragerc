@@ -1,0 +1,33 @@
+[run]
+source = .
+branch = True
+omit =
+    */migrations/*
+    */djvenv/*
+    */venv/*
+    */site-packages/*
+    manage.py
+    rentcar/settings.py
+    rentcar/wsgi.py
+    rentcar/asgi.py
+    */apps.py
+    */management/*
+    */htmlcov/*
+    */staticfiles/*
+    conftest.py
+    qa/*
+    */tests.py
+    */test_*.py
+    validation/*
+    libs/*
+
+[report]
+show_missing = True
+skip_covered = False
+exclude_lines =
+    pragma: no cover
+    if __name__ == .__main__.:
+    raise NotImplementedError
+
+[html]
+directory = qa/results/htmlcov

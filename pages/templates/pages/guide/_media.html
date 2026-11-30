@@ -1,0 +1,54 @@
+{% load static %}
+<section id="g-media" class="guide-section" aria-labelledby="g-media-title">
+  <h2 id="g-media-title">7. Видео, аудио, iframe</h2>
+
+  <h3>Тег video</h3>
+  <p>Атрибуты: <code>controls</code> — панель управления, <code>poster</code> — картинка до начала воспроизведения, <code>muted</code> — без звука,
+    <code>loop</code> — повтор, <code>autoplay</code> — автозапуск (браузеры разрешают только с <code>muted</code>), <code>preload</code> — что загружать заранее.</p>
+  <div class="demo media-frame">
+    <video controls muted loop preload="metadata" width="640" height="360" poster="{% static 'video/promo-poster.jpg' %}">
+      <!-- Несколько источников: браузер берёт первый поддерживаемый формат -->
+      <source src="{% static 'video/promo.webm' %}" type="video/webm">
+      <source src="{% static 'video/promo.mp4' %}" type="video/mp4">
+      <!-- Субтитры: тег track (kind="subtitles", srclang — язык, default — включены по умолчанию) -->
+      <track kind="subtitles" src="{% static 'video/promo.ru.vtt' %}" srclang="ru" label="Русский" default>
+      <track kind="subtitles" src="{% static 'video/promo.en.vtt' %}" srclang="en" label="English">
+      <p>Ваш браузер не поддерживает video. <a href="{% static 'video/promo.mp4' %}" download>Скачать ролик</a>.</p>
+    </video>
+  </div>
+
+  <h3>Тег audio</h3>
+  <div class="demo">
+    <audio controls preload="none">
+      <source src="{% static 'audio/jingle.ogg' %}" type="audio/ogg">
+      <source src="{% static 'audio/jingle.mp3' %}" type="audio/mpeg">
+      <p>Ваш браузер не поддерживает audio. <a href="{% static 'audio/jingle.mp3' %}" download>Скачать мелодию</a>.</p>
+    </audio>
+  </div>
+
+  <h3>Четыре способа вывести видео: video, iframe, object, embed</h3>
+  <div class="demo-grid">
+    <div class="box media-frame">
+      <p class="demo-title">1. video</p>
+      <video controls preload="none" poster="{% static 'video/promo-poster.jpg' %}">
+        <source src="{% static 'video/promo.mp4' %}" type="video/mp4">
+      </video>
+    </div>
+    <div class="box media-frame">
+      <p class="demo-title">2. iframe (так же вставляют YouTube и карты)</p>
+      <iframe src="{% static 'video/promo.mp4' %}" title="Рекламный ролик RentCar в iframe" loading="lazy" allowfullscreen></iframe>
+    </div>
+    <div class="box media-frame">
+      <p class="demo-title">3. object</p>
+      <object data="{% static 'video/promo.mp4' %}" type="video/mp4" width="640" height="360">
+        <p>Не удалось показать видео. <a href="{% static 'video/promo.mp4' %}">Открыть файл</a>.</p>
+      </object>
+    </div>
+    <div class="box media-frame">
+      <p class="demo-title">4. embed</p>
+      <embed src="{% static 'video/promo.mp4' %}" type="video/mp4" width="640" height="360">
+    </div>
+  </div>
+  <p><small>Для видео лучше всего подходит <code>video</code> (есть субтитры, постер, управление); <code>iframe</code> нужен для чужих плееров и страниц,
+    <code>object</code> и <code>embed</code> — устаревший способ подключения внешних плагинов и файлов.</small></p>
+</section>

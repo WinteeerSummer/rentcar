@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Таблица сотрудников — RentCar{% endblock %}
+{% block meta_description %}Сотрудники RentCar в виде таблицы: сортировка по столбцам, постраничный вывод, фильтр, добавление сотрудников и премирование.{% endblock %}
+
+{% block content %}
+<h1>Таблица сотрудников</h1>
+<p>Данные загружаются с сервера (JSON). Нажмите на название столбца, чтобы отсортировать строки; на строку — чтобы увидеть подробности. <a href="{% url 'pages:contacts' %}">Контакты компании</a></p>
+
+{# ЛР3 (задание 3): всё поведение описано в static/js/staff-table.js (класс StaffTable) #}
+<section class="staff" data-staff-table
+         data-api-list="{% url 'pages:api_employees' %}"
+         data-api-add="{% url 'pages:api_employee_add' %}"
+         data-page-size="3"
+         aria-labelledby="staff-title">
+  <h2 id="staff-title">Сотрудники RentCar</h2>
+
+  <div class="staff__toolbar">
+    <button type="button" class="btn" id="staff-add-toggle" aria-expanded="false" aria-controls="staff-add-form">Добавить</button>
+
+    <form id="staff-filter" class="staff__filter" role="search" novalidate>
+      <label for="staff-query" class="visually-hidden">Фильтр по тексту</label>
+      <input type="search" id="staff-query" name="query" placeholder="Введите текст для поиска">
+      <button type="submit" class="btn btn--primary">Найти</button>
+    </form>
+
+    <button type="button" class="btn" id="staff-bonus">Премировать</button>
+  </div>
+
+  {# Форма добавления сотрудника: открывается кнопкой «Добавить» #}
+  <form id="staff-add-form" class="staff__form" hidden novalidate>
+    {% csrf_token %}
+    <fieldset>
+      <legend>Новый сотрудник</legend>
+      <div class="form-group">
+        <label for="new-name">ФИО</label>
+        <input type="text" id="new-name" name="full_name" placeholder="Иванов Иван Иванович" autocomplete="off">
+      </div>
+      <div class="form-group">
+        <label for="new-photo">Фото (URL)</label>
+        <input type="text" id="new-photo" name="photo_url" placeholder="http://site.ru/index.php" autocomplete="off">
+      </div>
+      <div class="form-group">
+        <label for="new-description">Описание выполняемых работ</label>
+        <textarea id="new-description" name="description" rows="2" placeholder="Что делает сотрудник"></textarea>
+      </div>
+      <div class="form-group">
+        <label for="new-phone">Телефон</label>
+        <input type="text" id="new-phone" name="phone" placeholder="+375 (29) 111-22-33" autocomplete="off">
+      </div>
+      <div class="form-group">
+        <label for="new-email">Почта</label>
+        <input type="text" id="new-email" name="email" placeholder="name@example.com" autocomplete="off">
+      </div>
+      <p id="staff-form-message" class="staff__message" role="status" aria-live="polite"></p>
+      <button type="submit" class="btn btn--primary" id="staff-add-submit" disabled>Добавить в таблицу</button>
+    </fieldset>
+  </form>
+
+  <p id="staff-sort-info" class="staff__info" role="status" aria-live="polite">Сортировка не выбрана.</p>
+
+  <div class="table-scroll">
+    <table class="staff-table" id="staff-table">
+      <caption>Сотрудники</caption>
+      <thead>
+        <tr>
+          <th scope="col"><span class="visually-hidden">Выбор</span></th>
+          <th scope="col" class="num"><button type="button" class="sort-btn" data-sort="id">№</button></th>
+          <th scope="col">Фото</th>
+          <th scope="col"><button type="button" class="sort-btn" data-sort="full_name">ФИО</button></th>
+          <th scope="col"><button type="button" class="sort-btn" data-sort="description">Описание работ</button></th>
+          <th scope="col"><button type="button" class="sort-btn" data-sort="phone">Телефон</button></th>
+          <th scope="col"><button type="button" class="sort-btn" data-sort="email">Почта</button></th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <nav class="staff__pager" id="staff-pager" aria-label="Страницы таблицы сотрудников"></nav>
+
+  <section id="staff-details" class="staff__details" aria-live="polite" aria-labelledby="staff-details-title">
+    <h3 id="staff-details-title">Данные сотрудника</h3>
+    <p>Нажмите на строку таблицы, чтобы увидеть значения всех полей.</p>
+  </section>
+
+  <p id="staff-bonus-text" class="staff__bonus" role="status" aria-live="polite"></p>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/staff-table.js' %}" defer></script>
+{% endblock %}

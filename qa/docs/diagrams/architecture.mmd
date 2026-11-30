@@ -1,0 +1,20 @@
+flowchart LR
+  subgraph B["Браузер"]
+    FE["HTML + CSS + JS<br/>age-gate, слайдер, тема,<br/>таблица сотрудников"]
+  end
+  subgraph S["Django 6 · gunicorn"]
+    URL["urls.py"] --> V["views / CBV"]
+    MW["Session · CSRF · Auth<br/>middleware"] -.-> V
+    LOG["logging → console + файл"] -.-> V
+    V --> SV["services.py<br/>cart/cart.py, cart/services.py"]
+    V --> FM["forms + validators"]
+    V --> API["pages/api.py<br/>JSON API"]
+    SV --> M[("models: Car, Client, Rental,<br/>PromoCode, Review, FAQ ...")]
+    FM --> M
+  end
+  S -- "шаблоны" --> FE
+  FE -- "HTTP" --> S
+  S --> DB[("SQLite<br/>db.sqlite3")]
+  S --> FS[/"Файловая система<br/>media/ · static/ · logs/"/]
+  S -- "requests" --> RU[["RandomUser API"]]
+  S -- "requests + кэш" --> ER[["ExchangeRate API"]]

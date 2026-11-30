@@ -1,0 +1,81 @@
+{% load static %}
+<section id="g-lists" class="guide-section" aria-labelledby="g-lists-title">
+  <h2 id="g-lists-title">3. Списки, ссылки и навигация</h2>
+
+  <h3>Три вида списков: ul, ol, dl</h3>
+  <div class="demo-grid">
+    <div class="box">
+      <p class="demo-title">ul — маркированный</p>
+      <ul>
+        <li>Седан</li>
+        <li>Кроссовер
+          <ul><li>Компактный</li><li>Полноразмерный</li></ul>
+        </li>
+        <li>Минивэн</li>
+      </ul>
+    </div>
+    <div class="box">
+      <p class="demo-title">ol — нумерованный (type, start, reversed)</p>
+      <ol>
+        <li>Выбрать автомобиль</li>
+        <li>Добавить в корзину</li>
+        <li>Оплатить</li>
+      </ol>
+      <ol type="a" start="3"><li>Начинается с буквы c</li><li>Продолжение</li></ol>
+      <ol reversed><li>Обратный отсчёт: три</li><li>два</li><li>один</li></ol>
+    </div>
+    <div class="box">
+      <p class="demo-title">dl — список определений</p>
+      <!-- Одно определение: один термин dt и одно описание dd -->
+      <dl>
+        <dt><dfn>Прокат</dfn></dt>
+        <dd>Временная аренда автомобиля за плату.</dd>
+      </dl>
+      <!-- Список определений: несколько пар; у термина может быть несколько dd -->
+      <dl>
+        <dt><dfn>Залог</dfn></dt>
+        <dd>Сумма на время проката.</dd>
+        <dt><dfn>Штраф</dfn></dt>
+        <dd>Возврат с загрязнением.</dd>
+        <dd>Просрочка возврата.</dd>
+      </dl>
+    </div>
+  </div>
+
+  <h3>Ссылки разных видов</h3>
+  <ul>
+    <li>Внутренняя страница сайта: <a href="{% url 'pages:about' %}">О компании</a></li>
+    <li>Внешний сайт в новой вкладке: <a href="https://developer.mozilla.org/ru/" target="_blank" rel="noopener noreferrer">MDN Web Docs</a>
+      (<code>target="_blank"</code> открывает ссылку в новой вкладке; <code>rel="noopener noreferrer"</code> защищает исходную страницу)</li>
+    <li>Якорь на раздел этой страницы: <a href="#g-forms">перейти к формам</a>
+      (после <code>#</code> идёт значение атрибута <code>id</code> нужного элемента — в старом HTML ещё <code>name</code> у <code>&lt;a&gt;</code>)</li>
+    <li>Почта: <a href="mailto:info@rentcar.example.com?subject=Прокат">написать письмо</a>; телефон: <a href="tel:+375291234567">позвонить</a></li>
+    <li>Скачать файл: <a href="{% static 'docs/rental-terms.pdf' %}" download>Условия проката (PDF)</a> —
+      атрибут <code>download</code>; со своим именем: <a href="{% static 'docs/price-list.csv' %}" download="rentcar-price-list.csv">прайс-лист (CSV)</a></li>
+    <li>Ссылка с подсказкой и языком: <a href="{% url 'news:list' %}" title="Все новости компании" hreflang="ru">Новости</a></li>
+  </ul>
+
+  <h3>Навигация: горизонтальная и вертикальная</h3>
+  <div class="demo-grid">
+    <div class="box">
+      <p class="demo-title">Горизонтальная nav</p>
+      <nav aria-label="Пример горизонтальной навигации">
+        <ul class="nav-demo">
+          <li><a href="{% url 'pages:home' %}">Главная</a></li>
+          <li><a href="{% url 'car_rental:car_list' %}">Каталог</a></li>
+          <li><a href="{% url 'pages:contacts' %}">Контакты</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="box">
+      <p class="demo-title">Вертикальная nav</p>
+      <nav aria-label="Пример вертикальной навигации">
+        <ul class="nav-vertical">
+          <li><a href="{% url 'pages:home' %}">Главная</a></li>
+          <li><a href="{% url 'car_rental:car_list' %}">Каталог</a></li>
+          <li><a href="{% url 'pages:contacts' %}">Контакты</a></li>
+        </ul>
+      </nav>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ car.car_model }} — RentCar{% endblock %}
+{% block meta_description %}Прокат автомобиля {{ car.car_model }} {{ car.year }} года в Минске: {{ car.daily_price }} руб. за сутки. Добавьте в корзину и оформите заказ онлайн.{% endblock %}
+{% block meta_keywords %}прокат {{ car.car_model }}, аренда {{ car.car_model.brand }}, {{ car.car_model.body_type }}, RentCar{% endblock %}
+
+{% block content %}
+{# Микроданные: тип объекта — https://schema.org/Car, свойства (itemprop) берутся со страницы schema.org/Car #}
+<article itemscope itemtype="https://schema.org/Car">
+  <h1 itemprop="name">{{ car.car_model }}</h1>
+
+  <figure>
+    <img itemprop="image"
+         src="{% if car.photo %}{{ car.photo.url }}{% else %}{% static 'img/car-placeholder.jpg' %}{% endif %}"
+         alt="Фотография автомобиля {{ car.car_model }}" width="800" height="450">
+    <figcaption>{{ car.car_model }}, {{ car.year }} г., госномер {{ car.license_plate }}</figcaption>
+  </figure>
+
+  <div class="table-scroll">
+    <table class="car-detail-table">
+      <caption>Характеристики автомобиля</caption>
+      <tbody>
+        <tr><th scope="row">Государственный номер</th><td>{{ car.license_plate }}</td></tr>
+        <tr><th scope="row">Марка</th><td itemprop="brand" itemscope itemtype="https://schema.org/Brand"><span itemprop="name">{{ car.car_model.brand }}</span></td></tr>
+        <tr><th scope="row">Модель</th><td itemprop="model">{{ car.car_model.model_name }}</td></tr>
+        <tr><th scope="row">Тип кузова</th><td itemprop="bodyType">{{ car.car_model.body_type }}</td></tr>
+        <tr><th scope="row">Год выпуска</th><td itemprop="productionDate">{{ car.year }}</td></tr>
+        <tr><th scope="row">Автопарк</th><td>{{ car.car_park.name }}, {{ car.car_park.address }}</td></tr>
+        <tr><th scope="row">Стоимость автомобиля</th><td>{{ car.car_value }} руб.</td></tr>
+        <tr>
+          <th scope="row">Суточная стоимость проката</th>
+          <td itemprop="offers" itemscope itemtype="https://schema.org/Offer">
+            <meta itemprop="priceCurrency" content="BYN">
+            <meta itemprop="price" content="{{ car.daily_price|stringformat:'.2f' }}">
+            <strong>{{ car.daily_price }} руб./сут.</strong>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  {# ─── Курсы валют ─────────────────────────────────────────────────── #}
+  {% if rates %}
+    <section aria-labelledby="rates-title">
+      <h2 id="rates-title">Стоимость суток проката в других валютах</h2>
+      <table>
+        <tr>
+          <td>USD</td>
+          <td>{{ car.daily_price|floatformat:2 }} BYN = {{ rates.USD }} × {{ car.daily_price|floatformat:2 }}</td>
+        </tr>
+        <tr>
+          <td>EUR</td>
+          <td>{{ rates.EUR }}</td>
+        </tr>
+        <tr>
+          <td>RUB</td>
+          <td>{{ rates.RUB }}</td>
+        </tr>
+      </table>
+      <p><small>Курс BYN к другим валютам (ExchangeRate API)</small></p>
+    </section>
+  {% endif %}
+
+  <div class="cart-actions">
+    {# Значок «Добавить в корзину» #}
+    <form method="post" action="{% url 'cart:add' car.pk %}">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <button class="btn btn--primary" type="submit">
+        <svg class="icon" aria-hidden="true"><use href="#i-cart"></use></svg> Добавить в корзину
+      </button>
+    </form>
+
+    {% if user.is_authenticated %}
+      <a class="btn" href="{% url 'car_rental:rent_car' car.pk %}">Арендовать сразу</a>
+    {% else %}
+      <a class="btn" href="{% url 'users:login' %}?next={% url 'car_rental:rent_car' car.pk %}">Войдите, чтобы арендовать</a>
+    {% endif %}
+    <a href="{% url 'car_rental:car_list' %}">← Все автомобили</a>
+  </div>
+</article>
+{% endblock %}

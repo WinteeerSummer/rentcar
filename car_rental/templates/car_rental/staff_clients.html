@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}Клиенты — Сотрудник{% endblock %}
+
+{% block content %}
+<h1>Список клиентов</h1>
+
+{# ─── Поиск ───────────────────────────────────────────────────────────── #}
+<form method="get" action="">
+  <input type="text" name="q" value="{{ q }}" placeholder="Фамилия, имя или телефон...">
+  <button type="submit">Найти</button>
+  {% if q %}<a href="?">Сбросить</a>{% endif %}
+</form>
+
+{% if clients %}
+  <table class="stats-table">
+    <thead>
+      <tr>
+        <th>ФИО</th>
+        <th>Телефон</th>
+        <th>Адрес</th>
+        <th>Прокатов</th>
+        <th>Потрачено</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for client in clients %}
+        <tr>
+          <td>{{ client.full_name }}</td>
+          <td>{{ client.phone }}</td>
+          <td>{{ client.address|default:"—" }}</td>
+          <td>{{ client.rental_count }}</td>
+          <td>{{ client.total_spent|default:"0" }} руб.</td>
+          <td>
+            <a href="{% url 'car_rental:staff_client_detail' client.pk %}">Профиль →</a>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <p>Клиентов не найдено.</p>
+{% endif %}
+
+<p>
+  <a href="{% url 'car_rental:staff_rentals' %}">Все прокаты →</a>
+  &nbsp;|&nbsp;
+  <a href="{% url 'car_rental:statistics' %}">Статистика →</a>
+</p>
+{% endblock %}

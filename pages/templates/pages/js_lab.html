@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Задания по JavaScript — RentCar{% endblock %}
+{% block meta_description %}Лабораторная работа 3: генерация элементов формы, классы и наследование, API браузера, график Chart.js и анимация при прокрутке.{% endblock %}
+
+{% block content %}
+<h1>Задания по JavaScript (ЛР3)</h1>
+<p>На этой странице собраны задания, не связанные с интерактивностью самого сайта. Вариант 20.</p>
+
+<nav aria-label="Содержание страницы заданий">
+  <ul class="toc">
+    <li><a href="#lab-form">Задание 4. Генерация элемента формы</a></li>
+    <li><a href="#lab-classes">Задание 8. Базовый класс и класс-наследник</a></li>
+    <li><a href="#lab-api">Задание 9. Дополнительные API браузера</a></li>
+    <li><a href="#lab-chart">Задание 10. Ряд и график (Chart.js)</a></li>
+    <li><a href="#lab-scroll">Задание 11. Анимация при прокрутке</a></li>
+  </ul>
+</nav>
+
+{# ═══ Задание 4: флажок → генерация <input type="date"> с настройкой атрибутов ═══ #}
+<section id="lab-form" aria-labelledby="lab-form-title" class="lab">
+  <h2 id="lab-form-title">Задание 4. Генерация элемента формы <code>&lt;input type="date"&gt;</code></h2>
+  <p>Поставьте флажок — на странице появится поле выбора даты и поля для настройки его атрибутов
+    <code>name</code>, <code>min</code>, <code>max</code>, <code>value</code>, <code>required</code>, <code>readonly</code>.
+    Элементов можно добавить много; созданные элементы остаются после обновления страницы.</p>
+  <p class="lab__toggle">
+    <input type="checkbox" id="gen-toggle">
+    <label for="gen-toggle">Сгенерировать элемент формы</label>
+  </p>
+  <div id="gen-container" class="gen-container"></div>
+  <p><button type="button" class="btn" id="gen-add" hidden>Добавить ещё один элемент</button></p>
+</section>
+
+{# ═══ Задание 8: базовый класс + класс-наследник двумя способами ═══ #}
+<section id="lab-classes" aria-labelledby="lab-classes-title" class="lab">
+  <h2 id="lab-classes-title">Задание 8. Базовый класс и класс-наследник</h2>
+  <p>Массив объектов — сведения о сотрудниках фирмы: фамилия, имя, отчество, возраст и стаж.
+    Задача: найти самых молодых сотрудников, стаж которых не менее 3 лет.
+    Базовый класс <code>Person</code> хранит ФИО, класс-наследник <code>Worker</code> добавляет возраст и стаж.
+    Два варианта реализации одного алгоритма: функциональные прототипы и <code>class</code> / <code>extends</code>.</p>
+
+  <div class="lab__columns">
+    <section data-worker-panel="prototype" aria-labelledby="proto-title">
+      <h3 id="proto-title">Вариант 1. Прототипное наследование</h3>
+      {% include "pages/_js_lab_worker_form.html" with prefix="proto" %}
+      <div data-output="list" class="worker-output" aria-live="polite"></div>
+      <div data-output="result" class="worker-output worker-output--result" aria-live="polite"></div>
+    </section>
+
+    <section data-worker-panel="class" aria-labelledby="class-title">
+      <h3 id="class-title">Вариант 2. class / extends</h3>
+      {% include "pages/_js_lab_worker_form.html" with prefix="class" %}
+      <div data-output="list" class="worker-output" aria-live="polite"></div>
+      <div data-output="result" class="worker-output worker-output--result" aria-live="polite"></div>
+    </section>
+  </div>
+</section>
+
+{# ═══ Задание 9: дополнительные API ═══ #}
+<section id="lab-api" aria-labelledby="lab-api-title" class="lab">
+  <h2 id="lab-api-title">Задание 9. Дополнительные API браузера</h2>
+  <ul class="api-list">
+    <li>
+      <h3>Battery Status API</h3>
+      <button type="button" class="btn" id="api-battery">Показать заряд батареи</button>
+      <p id="api-battery-out" role="status" aria-live="polite">Нажмите кнопку.</p>
+    </li>
+    <li>
+      <h3>Geolocation API</h3>
+      <button type="button" class="btn" id="api-geo">Определить местоположение</button>
+      <p id="api-geo-out" role="status" aria-live="polite">Нажмите кнопку (браузер спросит разрешение).</p>
+    </li>
+    <li>
+      <h3>Speech Synthesis API (синтез речи)</h3>
+      <label for="api-speech-text">Текст для озвучивания</label>
+      <input type="text" id="api-speech-text" value="Добро пожаловать в прокат автомобилей RentCar" autocomplete="off">
+      <button type="button" class="btn" id="api-speech">Озвучить</button>
+      <p id="api-speech-out" role="status" aria-live="polite"></p>
+    </li>
+  </ul>
+</section>
+
+{# ═══ Задание 10: ряд и график Chart.js (вариант 20: 1/(1−x) = Σ xⁿ, |x| < 1) ═══ #}
+<section id="lab-chart" aria-labelledby="lab-chart-title" class="lab">
+  <h2 id="lab-chart-title">Задание 10. Разложение функции в ряд и график</h2>
+  <p>Вариант 20: <var>F</var>(<var>x</var>) = 1 / (1 − <var>x</var>) = Σ <var>x</var><sup>n</sup> = 1 + <var>x</var> + <var>x</var>² + …, при |<var>x</var>| &lt; 1.
+    Таблица: <var>x</var> — аргумент, <var>n</var> — число просуммированных членов, <var>F</var>(<var>x</var>) — сумма ряда,
+    <var>Math F</var>(<var>x</var>) — значение, вычисленное через модуль <code>Math</code>, <var>eps</var> — разница между ними.</p>
+
+  <form id="series-form" class="series-form" novalidate>
+    <div class="form-group">
+      <label for="series-n">Число членов ряда n (1–60)</label>
+      <input type="number" id="series-n" name="n" min="1" max="60" step="1" value="10">
+    </div>
+    <button type="submit" class="btn btn--primary">Построить</button>
+    <span id="series-status" role="status" aria-live="polite"></span>
+  </form>
+
+  <div class="table-scroll">
+    <table id="series-table" class="series-table">
+      <caption>Значения ряда и функции</caption>
+      <thead>
+        <tr>
+          <th scope="col" class="num">x</th>
+          <th scope="col" class="num">n</th>
+          <th scope="col" class="num">F(x)</th>
+          <th scope="col" class="num">Math F(x)</th>
+          <th scope="col" class="num">eps</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <div class="chart-box">
+    <canvas id="series-canvas" width="900" height="460" role="img" aria-label="График суммы ряда и функции 1/(1−x) в одной системе координат"></canvas>
+  </div>
+  <p>
+    <button type="button" class="btn" id="chart-save">Сохранить график в файл (PNG)</button>
+    <span id="chart-status" role="status" aria-live="polite"></span>
+  </p>
+</section>
+
+{# ═══ Задание 11: анимация при прокрутке (вариант 20: машина подъезжает к знаку «Car rental») ═══ #}
+<section id="lab-scroll" aria-labelledby="lab-scroll-title" class="lab">
+  <h2 id="lab-scroll-title">Задание 11. Анимация при прокрутке страницы</h2>
+  <p>Прокручивайте страницу вниз: машины подъезжают к знаку «Car rental». При прокрутке вверх анимация идёт в обратном порядке.
+    Прогресс прокрутки области: <output id="scroll-progress">0%</output></p>
+
+  <div class="scroll-stage" data-scroll-stage>
+    <div class="scroll-stage__view">
+      <svg class="scroll-scene" viewBox="0 0 900 420" role="img" aria-label="Три автомобиля едут к знаку Car rental">
+        <defs>
+          <linearGradient id="scene-sky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#7fb8ff"/>
+            <stop offset="1" stop-color="#dff0ff"/>
+          </linearGradient>
+          <symbol id="lab-car" viewBox="0 0 220 100">
+            <path class="lab-car__body" d="M10 70 Q10 50 35 46 L62 22 Q70 14 84 14 H138 Q152 14 160 24 L184 46 Q210 50 210 70 V78 H10 Z"/>
+            <path class="lab-car__glass" d="M72 24 H100 V46 H58 Z M108 24 H138 Q146 24 150 30 L166 46 H108 Z"/>
+            <circle cx="56" cy="80" r="17" class="lab-car__tyre"/>
+            <circle cx="56" cy="80" r="7" class="lab-car__hub"/>
+            <circle cx="164" cy="80" r="17" class="lab-car__tyre"/>
+            <circle cx="164" cy="80" r="7" class="lab-car__hub"/>
+            <rect x="198" y="56" width="12" height="8" rx="2" class="lab-car__light"/>
+          </symbol>
+        </defs>
+        <rect width="900" height="420" fill="url(#scene-sky)"/>
+        <circle cx="120" cy="80" r="34" fill="#ffd34e"/>
+        <polygon points="0,230 150,150 300,230" fill="#9bb7d4"/>
+        <polygon points="200,230 380,120 560,230" fill="#86a6c8"/>
+        <rect y="230" width="900" height="190" fill="#6c7482"/>
+        <rect y="230" width="900" height="10" fill="#8a93a3"/>
+        <line x1="0" y1="330" x2="900" y2="330" stroke="#f4f4f4" stroke-width="5" stroke-dasharray="40 26"/>
+        <g class="scroll-sign" data-scroll-sign>
+          <rect x="772" y="120" width="10" height="130" fill="#4a4f5a"/>
+          <rect x="640" y="70" width="274" height="74" rx="10" fill="#c62828" stroke="#fff" stroke-width="5"/>
+          <text x="777" y="118" text-anchor="middle" font-size="34" font-weight="700" fill="#fff" font-family="Inter, Arial, sans-serif" letter-spacing="2">CAR RENTAL</text>
+        </g>
+        <g class="scroll-car" data-scroll-car data-lane="290" data-stop="400"><use href="#lab-car" width="220" height="100" style="--car: #f4f6fa"/></g>
+        <g class="scroll-car" data-scroll-car data-lane="335" data-stop="250"><use href="#lab-car" width="220" height="100" style="--car: #ffb400"/></g>
+        <g class="scroll-car" data-scroll-car data-lane="378" data-stop="110"><use href="#lab-car" width="220" height="100" style="--car: #ff7a1a"/></g>
+      </svg>
+    </div>
+  </div>
+
+  <h3>Дополнительная анимация: плавное появление блоков</h3>
+  <p>Блоки ниже появляются, когда попадают в область просмотра, и скрываются при выходе из неё (обратный порядок при прокрутке вверх).</p>
+  <div class="reveal-grid">
+    <div class="reveal" data-reveal><h4>Выбор автомобиля</h4><p>Седаны, кроссоверы и минивэны на любой срок.</p></div>
+    <div class="reveal" data-reveal><h4>Быстрое оформление</h4><p>Договор и выдача за 15 минут.</p></div>
+    <div class="reveal" data-reveal><h4>Прозрачные цены</h4><p>Без скрытых платежей, скидки по промокодам.</p></div>
+    <div class="reveal" data-reveal><h4>Поддержка 24/7</h4><p>Поможем при поломке и заменим автомобиль.</p></div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+{% if chart_local %}
+<script src="{% static 'js/vendor/chart.umd.min.js' %}" defer></script>
+{% else %}
+<script src="{{ chart_cdn_url }}" defer></script>
+{% endif %}
+<script src="{% static 'js/lab/form-generator.js' %}" defer></script>
+<script src="{% static 'js/lab/classes.js' %}" defer></script>
+<script src="{% static 'js/lab/device-api.js' %}" defer></script>
+<script src="{% static 'js/lab/series-chart.js' %}" defer></script>
+<script src="{% static 'js/lab/scroll-animation.js' %}" defer></script>
+{% endblock %}

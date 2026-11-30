@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}{{ article.title }} — RentCar{% endblock %}
+{% block meta_description %}{{ article.summary }}{% endblock %}
+
+{% block content %}
+{# article — самостоятельный фрагмент: его можно перенести на другую страницу без потери смысла #}
+<article class="article-detail" itemscope itemtype="https://schema.org/NewsArticle">
+
+  <h1 itemprop="headline">{{ article.title }}</h1>
+
+  <p class="article-detail__meta">
+    Опубликовано:
+    {% if article.published_at %}
+      <time itemprop="datePublished" datetime="{{ article.published_at|date:'Y-m-d\TH:i' }}">{{ article.published_at|date:"d/m/Y H:i" }}</time>
+    {% else %}
+      —
+    {% endif %}
+    {% if request.user.is_staff and not article.is_published %}
+      <strong class="required">[Не опубликовано — видно только сотрудникам]</strong>
+    {% endif %}
+  </p>
+
+  <p itemprop="description"><em>{{ article.summary }}</em></p>
+
+  {% if article.image %}
+    <figure>
+      <img itemprop="image" src="{{ article.image.url }}" alt="{{ article.title }}" width="800" height="450">
+      <figcaption>{{ article.title }}</figcaption>
+    </figure>
+  {% endif %}
+
+  <div class="article-detail__content" itemprop="articleBody">
+    {{ article.content|linebreaks }}
+  </div>
+
+  <p class="article-detail__updated">
+    Обновлено:
+    <time itemprop="dateModified" datetime="{{ article.updated_at|date:'Y-m-d\TH:i' }}">{{ article.updated_at|date:"d/m/Y H:i" }}</time>
+  </p>
+
+  <a href="{% url 'news:list' %}">← Все новости</a>
+
+</article>
+{% endblock %}

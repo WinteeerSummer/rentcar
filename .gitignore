@@ -1,0 +1,39 @@
+# Окружение
+.env
+djvenv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# БД
+db.sqlite3
+
+# Логи
+logs/*.log
+
+# Медиа (загружаемые файлы)
+media/
+
+# Статика (collectstatic)
+staticfiles/
+
+# PyCharm
+.idea/
+
+# Тесты
+.coverage
+htmlcov/
+.pytest_cache/
+
+# QA: локальные артефакты прогонов
+qa/results/htmlcov/
+qa/results/screenshots/
+qa/results/videos/
+qa/results/evidence/
+qa/results/compat/
+.ruff_cache/
+qa_run.sqlite3
+qa_stand.sqlite3
+qa/results/locust*
+qa/results/my_load.csv

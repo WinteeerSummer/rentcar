@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Корзина — RentCar{% endblock %}
+{% block meta_description %}Корзина заказа RentCar: выбранные автомобили, количество суток, промокод и оплата проката.{% endblock %}
+
+{% block content %}
+<h1>Корзина заказа</h1>
+
+{% if items %}
+  <div class="table-scroll">
+    <table class="cart-table">
+      <caption>Выбранные автомобили</caption>
+      <thead>
+        <tr>
+          <th scope="col">Автомобиль</th>
+          <th scope="col" class="num">Цена за сутки</th>
+          <th scope="col">Количество суток</th>
+          <th scope="col" class="num">Сумма</th>
+          <th scope="col">Действия</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+        <tr>
+          <th scope="row" data-label="Автомобиль">
+            <a href="{% url 'car_rental:car_detail' item.car.pk %}">{{ item.car.car_model }}</a><br>
+            <small>{{ item.car.license_plate }}, {{ item.car.year }} г.</small>
+          </th>
+          <td class="num" data-label="Цена за сутки">{{ item.car.daily_price }} руб.</td>
+          <td data-label="Количество суток">
+            <!-- Уменьшить / увеличить количество -->
+            <div class="qty">
+              <form method="post" action="{% url 'cart:decrease' item.car.pk %}">
+                {% csrf_token %}
+                <button class="btn btn--small" type="submit" title="Уменьшить количество суток"{% if item.days <= 1 %} disabled{% endif %}>
+                  <svg class="icon" aria-hidden="true"><use href="#i-minus"></use></svg>
+                  <span class="visually-hidden">Уменьшить количество суток</span>
+                </button>
+              </form>
+              <span class="qty__value">{{ item.days }}</span>
+              <form method="post" action="{% url 'cart:increase' item.car.pk %}">
+                {% csrf_token %}
+                <button class="btn btn--small" type="submit" title="Увеличить количество суток">
+                  <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>
+                  <span class="visually-hidden">Увеличить количество суток</span>
+                </button>
+              </form>
+            </div>
+          </td>
+          <td class="num" data-label="Сумма"><strong>{{ item.subtotal }} руб.</strong></td>
+          <td data-label="Действия">
+            <!-- Удалить из корзины -->
+            <form method="post" action="{% url 'cart:remove' item.car.pk %}">
+              {% csrf_token %}
+              <button class="btn btn--danger btn--small" type="submit">
+                <svg class="icon" aria-hidden="true"><use href="#i-trash"></use></svg> Удалить из корзины
+              </button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot>
+        <tr>
+          <th scope="row" colspan="3">Итого за {{ totals.days_total }} сут.</th>
+          <td class="num" colspan="2">{{ totals.subtotal }} руб.</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+
+  <!-- Промокод -->
+  <section aria-labelledby="promo-title">
+    <h2 id="promo-title">Промокод</h2>
+    {% if totals.promo %}
+      <p>Применён промокод <code>{{ totals.promo.code }}</code> — скидка {{ totals.discount_pct }}%.</p>
+      <form method="post" action="{% url 'cart:promo_remove' %}">
+        {% csrf_token %}
+        <button class="btn btn--small" type="submit">Убрать промокод</button>
+      </form>
+    {% else %}
+      <form class="promo-form" method="post" action="{% url 'cart:promo' %}">
+        {% csrf_token %}
+        <div class="form-group">
+          <label for="{{ promo_form.code.id_for_label }}">Есть промокод?</label>
+          {{ promo_form.code }}
+        </div>
+        <button class="btn" type="submit">Применить</button>
+        <a href="{% url 'promos:list' %}">Действующие промокоды</a>
+      </form>
+    {% endif %}
+  </section>
+
+  <!-- Итоги -->
+  <div class="summary">
+    <table>
+      <caption>К оплате</caption>
+      <tbody>
+        <tr><th scope="row">Сумма проката</th><td class="num">{{ totals.subtotal }} руб.</td></tr>
+        {% if totals.promo %}
+          <tr><th scope="row">Скидка {{ totals.discount_pct }}%</th><td class="num">− {{ totals.discount }} руб.</td></tr>
+        {% endif %}
+      </tbody>
+      <tfoot>
+        <tr><th scope="row">Итого</th><td class="num"><strong>{{ totals.total }} руб.</strong></td></tr>
+      </tfoot>
+    </table>
+  </div>
+
+  <div class="cart-actions">
+    <!-- Оплатить -->
+    <a class="btn btn--primary" href="{% url 'cart:payment' %}">
+      <svg class="icon" aria-hidden="true"><use href="#i-card"></use></svg> Оплатить
+    </a>
+    <a class="btn" href="{% url 'car_rental:car_list' %}">Продолжить выбор</a>
+    <form method="post" action="{% url 'cart:clear' %}">
+      {% csrf_token %}
+      <button class="btn btn--danger" type="submit">Очистить корзину</button>
+    </form>
+  </div>
+
+{% else %}
+  <p>Корзина пуста.</p>
+  <p><a class="btn btn--primary" href="{% url 'car_rental:car_list' %}">Перейти в каталог</a></p>
+{% endif %}
+{% endblock %}

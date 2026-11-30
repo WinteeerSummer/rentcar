@@ -1,0 +1,81 @@
+<section id="g-tables" class="guide-section" aria-labelledby="g-tables-title">
+  <h2 id="g-tables-title">5. Таблицы</h2>
+
+  <p>Таблица с заголовочными ячейками <code>&lt;th&gt;</code>, числами и текстом, объединёнными ячейками и атрибутом <code>headers</code>
+    (каждая ячейка данных <code>&lt;td headers="..."&gt;</code> перечисляет через пробел <code>id</code> своих заголовков —
+    скринридер озвучивает «заголовок строки, заголовок столбца, значение»). Таблицы — только для данных, не для вёрстки.</p>
+
+  <div class="table-scroll">
+    <table>
+      <caption>Стоимость проката по классам и срокам, руб. за сутки</caption>
+      <colgroup>
+        <col>
+        <col>
+        <col span="3">
+        <col>
+      </colgroup>
+      <thead>
+        <tr>
+          <th id="t-class" scope="col" rowspan="2">Класс</th>
+          <th id="t-model" scope="col" rowspan="2">Пример модели</th>
+          <th id="t-price" colspan="3">Цена за сутки</th>
+          <th id="t-note" scope="col" rowspan="2">Примечание</th>
+        </tr>
+        <tr>
+          <th id="t-p1" scope="col" headers="t-price">1–3 суток</th>
+          <th id="t-p2" scope="col" headers="t-price">4–7 суток</th>
+          <th id="t-p3" scope="col" headers="t-price">8+ суток</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th id="t-eco" scope="row">Эконом</th>
+          <td headers="t-eco t-model">Hyundai Solaris</td>
+          <td class="num" headers="t-eco t-price t-p1">50</td>
+          <td class="num" headers="t-eco t-price t-p2">45</td>
+          <td class="num" headers="t-eco t-price t-p3">40</td>
+          <td headers="t-eco t-note">Залог 200 руб.</td>
+        </tr>
+        <tr>
+          <th id="t-comfort" scope="row">Комфорт</th>
+          <td headers="t-comfort t-model">Toyota Camry</td>
+          <td class="num" headers="t-comfort t-price t-p1">90</td>
+          <td class="num" headers="t-comfort t-price t-p2">80</td>
+          <td class="num" headers="t-comfort t-price t-p3">70</td>
+          <td headers="t-comfort t-note">Залог 300 руб.</td>
+        </tr>
+        <tr>
+          <th id="t-premium" scope="row">Премиум</th>
+          <td headers="t-premium t-model">BMW X5</td>
+          <!-- colspan="3": одна ячейка объединяет три столбца по горизонтали -->
+          <td colspan="3" headers="t-premium t-price">цена по запросу (объединены 3 ячейки)</td>
+          <td headers="t-premium t-note">Залог 600 руб.</td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr>
+          <th scope="row" colspan="2">Средняя цена (1–3 суток)</th>
+          <td class="num">70</td>
+          <td colspan="3">без учёта премиум-класса</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+
+  <p>Объединение ячеек: <code>colspan="N"</code> — по горизонтали (на N столбцов), <code>rowspan="N"</code> — по вертикали (на N строк).</p>
+
+  <div class="table-scroll">
+    <table>
+      <caption>Режим работы пунктов выдачи (rowspan — объединение по вертикали)</caption>
+      <thead>
+        <tr><th scope="col">Пункт</th><th scope="col">Дни</th><th scope="col">Время</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row" rowspan="2">Центральный офис</th><td>Пн–Пт</td><td>09:00–21:00</td></tr>
+        <tr><td>Сб–Вс</td><td>10:00–18:00</td></tr>
+        <tr><th scope="row" rowspan="2">Аэропорт</th><td>Пн–Вс</td><td>круглосуточно</td></tr>
+        <tr><td>Праздники</td><td>08:00–22:00</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>

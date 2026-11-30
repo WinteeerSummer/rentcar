@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Главная — RentCar, прокат автомобилей в Минске{% endblock %}
+
+{% block content %}
+<!-- ═══ Логотип компании и приветствие ═══════════════════════════════════ -->
+<section class="hero" aria-labelledby="hero-title">
+  <img src="{% static 'img/logo.svg' %}" alt="Логотип RentCar" width="220" height="64">
+  <div class="hero__text">
+    <h1 id="hero-title">Прокат автомобилей RentCar</h1>
+    <p>Широкий выбор автомобилей по доступным ценам. Быстрое оформление, прозрачные условия.</p>
+    <a class="btn btn--primary" href="{% url 'car_rental:car_list' %}">Выбрать автомобиль
+      <svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></a>
+  </div>
+</section>
+
+<!-- ═══ ЛР2: анимация «человек заходит в здание проката и выезжает на автомобиле» ═══ -->
+{% include "includes/rent_scene.html" %}
+
+<!-- ═══ Рекламный баннер (несколько картинок, адаптивные <picture>) ═══════ -->
+<!-- ЛР3: слайдер. Параметры задаются data-атрибутами (loop, navs, pags, auto, stop-mouse-hover, delay); оживляет класс Slider (static/js/slider.js) -->
+<section class="banner" data-banner data-slider data-loop="true" data-navs="true" data-pags="true" data-auto="true"
+         data-stop-mouse-hover="true" data-delay="{{ slider_delay }}" aria-label="Реклама компании RentCar">
+  <div class="banner__track">
+    <figure class="banner__slide">
+      <a href="{% url 'car_rental:car_list' %}">
+        <picture>
+          <source media="(max-width: 600px)" srcset="{% static 'img/banners/banner-1-600.jpg' %}">
+          <img src="{% static 'img/banners/banner-1-1200.jpg' %}"
+               alt="Реклама: прокат автомобилей от 50 BYN в сутки. Быстрое оформление, прозрачные условия"
+               width="1200" height="400" fetchpriority="high">
+        </picture>
+      </a>
+      <figcaption class="banner__caption">Прокат автомобилей от 50 BYN в сутки</figcaption>
+    </figure>
+    <figure class="banner__slide">
+      <a href="{% url 'promos:list' %}">
+        <picture>
+          <source media="(max-width: 600px)" srcset="{% static 'img/banners/banner-2-600.jpg' %}">
+          <img src="{% static 'img/banners/banner-2-1200.jpg' %}"
+               alt="Реклама: скидки до 20% по промокодам. Актуальные купоны — на странице «Промокоды»"
+               width="1200" height="400" loading="lazy">
+        </picture>
+      </a>
+      <figcaption class="banner__caption">Скидки до 20% по промокодам</figcaption>
+    </figure>
+    <figure class="banner__slide">
+      <a href="{% url 'car_rental:car_list' %}?sort=-year">
+        <picture>
+          <source media="(max-width: 600px)" srcset="{% static 'img/banners/banner-3-600.jpg' %}">
+          <img src="{% static 'img/banners/banner-3-1200.jpg' %}"
+               alt="Реклама: новые автомобили в нашем автопарке — седаны, кроссоверы, минивэны и универсалы"
+               width="1200" height="400" loading="lazy">
+        </picture>
+      </a>
+      <figcaption class="banner__caption">Новые автомобили в нашем автопарке</figcaption>
+    </figure>
+  </div>
+</section>
+
+{% if user.is_authenticated and user.is_staff %}
+  {# ЛР3: время показа слайда меняет только администратор (сотрудник сайта); сервер проверяет права ещё раз #}
+  <form class="slider-admin" data-slider-delay-form data-url="{% url 'pages:slider_delay' %}" novalidate>
+    {% csrf_token %}
+    <label for="slider-delay">Время показа слайда, сек (для администратора)</label>
+    <input type="number" id="slider-delay" name="delay" min="1" max="60" step="1" value="{{ slider_delay }}" required>
+    <button type="submit" class="btn btn--small">Сохранить</button>
+    <span data-slider-delay-status role="status"></span>
+  </form>
+{% endif %}
+
+<!-- ═══ Каталог автомобилей ══════════════════════════════════════════════ -->
+<section aria-labelledby="catalog-title">
+  <h2 id="catalog-title">Каталог автомобилей</h2>
+
+  {% if body_types %}
+    <ul class="chips" aria-label="Категории каталога">
+      {% for body_type in body_types %}
+        <li><a href="{% url 'car_rental:car_list' %}?body_type={{ body_type.pk }}">{{ body_type.name }} ({{ body_type.cars_count }})</a></li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+
+  {% if cars %}
+    <div class="grid">
+      {% for car in cars %}
+        {% include "includes/car_card.html" with car=car %}
+      {% endfor %}
+    </div>
+    <p><a class="btn" href="{% url 'car_rental:car_list' %}">Весь каталог
+      <svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></a></p>
+  {% else %}
+    <p>Автомобили пока не добавлены.</p>
+  {% endif %}
+</section>
+
+<!-- ═══ Последняя опубликованная статья ══════════════════════════════════ -->
+<section class="latest-news" aria-labelledby="latest-title">
+  <h2 id="latest-title">Последняя новость</h2>
+  {% if latest_article %}
+  <article itemscope itemtype="https://schema.org/NewsArticle">
+    {% if latest_article.image %}
+      <img itemprop="image" src="{{ latest_article.image.url }}" alt="{{ latest_article.title }}" width="800" height="450" loading="lazy">
+    {% endif %}
+    <div>
+      <h3 itemprop="headline">{{ latest_article.title }}</h3>
+      <p class="article-card__meta">
+        <time itemprop="datePublished" datetime="{{ latest_article.published_at|date:'Y-m-d\TH:i' }}">{{ latest_article.published_at|date:"d/m/Y" }}</time>
+      </p>
+      <p itemprop="description">{{ latest_article.summary }}</p>
+      <a class="btn" href="{% url 'news:detail' latest_article.pk %}" itemprop="url">Читать далее
+        <svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></a>
+    </div>
+  </article>
+  {% else %}
+    <p>Новостей пока нет. <a href="{% url 'pages:about' %}">Узнайте о нас</a>.</p>
+  {% endif %}
+</section>
+
+<!-- ═══ Компании-партнёры: логотипы со ссылками на сайты ═════════════════ -->
+<section aria-labelledby="partners-title">
+  <h2 id="partners-title">Наши партнёры</h2>
+  {% if partners %}
+    <ul class="partners">
+      {% for partner in partners %}
+        <li itemscope itemtype="https://schema.org/Organization">
+          <a href="{{ partner.website }}" target="_blank" rel="noopener noreferrer" itemprop="url"
+             title="Перейти на сайт компании {{ partner.name }}">
+            {% if partner.logo %}
+              <img itemprop="logo" src="{{ partner.logo.url }}" alt="Логотип компании {{ partner.name }}"
+                   width="240" height="120" loading="lazy">
+            {% endif %}
+            <span itemprop="name">{{ partner.name }}</span>
+          </a>
+          {% if partner.description %}<small>{{ partner.description }}</small>{% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>Список партнёров пока пуст.</p>
+  {% endif %}
+</section>
+{% endblock %}

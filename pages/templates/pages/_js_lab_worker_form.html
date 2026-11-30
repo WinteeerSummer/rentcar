@@ -1,0 +1,32 @@
+{# Форма для класса Worker (задание 8). Параметр: prefix — уникальная приставка для id полей #}
+<form class="worker-form" data-worker-form novalidate>
+  <fieldset>
+    <legend>Новый сотрудник фирмы</legend>
+    <div class="form-group">
+      <label for="{{ prefix }}-surname">Фамилия</label>
+      <input type="text" id="{{ prefix }}-surname" name="surname" placeholder="Иванов" autocomplete="off">
+    </div>
+    <div class="form-group">
+      <label for="{{ prefix }}-name">Имя</label>
+      <input type="text" id="{{ prefix }}-name" name="name" placeholder="Иван" autocomplete="off">
+    </div>
+    <div class="form-group">
+      <label for="{{ prefix }}-patronymic">Отчество</label>
+      <input type="text" id="{{ prefix }}-patronymic" name="patronymic" placeholder="Иванович" autocomplete="off">
+    </div>
+    <div class="form-group">
+      <label for="{{ prefix }}-age">Возраст</label>
+      <input type="number" id="{{ prefix }}-age" name="age" min="16" max="80" step="1" placeholder="25">
+    </div>
+    <div class="form-group">
+      <label for="{{ prefix }}-experience">Стаж, лет</label>
+      <input type="number" id="{{ prefix }}-experience" name="experience" min="0" max="60" step="1" placeholder="3">
+    </div>
+    <p class="worker-form__message" data-output="message" role="status" aria-live="polite"></p>
+    <div class="worker-form__buttons">
+      <button type="button" class="btn" data-action="add">Добавить в массив</button>
+      <button type="button" class="btn" data-action="all">Вывести всех</button>
+      <button type="button" class="btn btn--primary" data-action="result">Найти самых молодых (стаж от 3 лет)</button>
+    </div>
+  </fieldset>
+</form>

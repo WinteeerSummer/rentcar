@@ -1,0 +1,185 @@
+<section id="g-forms" class="guide-section" aria-labelledby="g-forms-title">
+  <h2 id="g-forms-title">6. Формы и элементы управления</h2>
+
+  <p>Форма отправляется методом GET на эту же страницу (данные видны в адресной строке) — сервер их не обрабатывает.
+    Попробуйте отправить пустую форму: сработает клиентская валидация браузера (<code>required</code>, <code>pattern</code>, <code>min</code>, <code>maxlength</code> …).</p>
+
+  <form action="{% url 'pages:html_guide' %}#g-forms" method="get" id="g-demo-form">
+    <!-- fieldset объединяет связанные поля в рамку, legend — подпись рамки -->
+    <fieldset>
+      <legend>Личные данные</legend>
+
+      <!-- label for="id" связывает подпись с полем: клик по подписи ставит фокус в поле -->
+      <div class="form-group">
+        <label for="g-name">Имя <span class="required">*</span></label>
+        <input type="text" id="g-name" name="name" required minlength="2" maxlength="50" autocomplete="given-name" placeholder="Иван">
+      </div>
+
+      <div class="form-group">
+        <label for="g-email">Email</label>
+        <input type="email" id="g-email" name="email" placeholder="ivan@example.com" autocomplete="email">
+      </div>
+
+      <div class="form-group">
+        <label for="g-phone">Телефон (pattern — регулярное выражение)</label>
+        <input type="tel" id="g-phone" name="phone" placeholder="+375 (29) XXX-XX-XX"
+               pattern="\+375 \((29|33|44|25)\) \d{3}-\d{2}-\d{2}"
+               title="Формат: +375 (29) XXX-XX-XX" data-error="Введите номер в формате +375 (29) XXX-XX-XX">
+      </div>
+
+      <div class="form-group">
+        <label for="g-pass">Пароль (от 8 символов)</label>
+        <input type="password" id="g-pass" name="password" minlength="8" autocomplete="new-password">
+      </div>
+
+      <!-- Вложенный label: поле внутри подписи, атрибут for не нужен -->
+      <label class="choice">Сайт <input type="url" name="site" placeholder="https://example.com"></label>
+      <label class="choice">Поиск <input type="search" name="q" placeholder="Поиск по сайту"></label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Параметры проката</legend>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="g-days">Суток (number: min, max, step)</label>
+          <input type="number" id="g-days" name="days" min="1" max="30" step="1" value="3">
+        </div>
+        <div class="form-group">
+          <label for="g-date">Дата выдачи (date)</label>
+          <input type="date" id="g-date" name="issue_date" min="{{ current_datetime_local|date:'Y-m-d' }}">
+        </div>
+        <div class="form-group">
+          <label for="g-time">Время (time)</label>
+          <input type="time" id="g-time" name="issue_time" value="10:00">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="g-dt">datetime-local</label>
+          <input type="datetime-local" id="g-dt" name="dt">
+        </div>
+        <div class="form-group">
+          <label for="g-month">month</label>
+          <input type="month" id="g-month" name="month">
+        </div>
+        <div class="form-group">
+          <label for="g-week">week</label>
+          <input type="week" id="g-week" name="week">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="g-range">Ожидаемый пробег, км/сутки:</label> <output id="g-range-out" for="g-range">200</output>
+        <input type="range" id="g-range" name="mileage" min="50" max="500" step="50" value="200" data-output="g-range-out">
+      </div>
+
+      <div class="form-group">
+        <label for="g-color">Цвет кузова (color)</label>
+        <input type="color" id="g-color" name="color" value="#ff7a1a">
+      </div>
+
+      <!-- Выпадающий список №1: select (option selected — предвыбранный пункт; optgroup — группа) -->
+      <div class="form-group">
+        <label for="g-body">Тип кузова (select)</label>
+        <select id="g-body" name="body_type" required>
+          <option value="">— выберите —</option>
+          <optgroup label="Легковые">
+            <option value="sedan" selected>Седан</option>
+            <option value="hatch">Хэтчбек</option>
+            <option value="wagon">Универсал</option>
+          </optgroup>
+          <optgroup label="Внедорожники и семейные">
+            <option value="suv">Кроссовер</option>
+            <option value="van">Минивэн</option>
+          </optgroup>
+        </select>
+      </div>
+
+      <!-- select с атрибутом multiple: можно выбрать несколько пунктов (Ctrl + клик) -->
+      <div class="form-group">
+        <label for="g-options">Дополнительные опции (select multiple)</label>
+        <select id="g-options" name="options" multiple size="4">
+          <option value="gps" selected>GPS-навигатор</option>
+          <option value="seat">Детское кресло</option>
+          <option value="chain">Цепи противоскольжения</option>
+          <option value="wifi" selected>Wi-Fi роутер</option>
+        </select>
+      </div>
+
+      <!-- Выпадающий список №2: input + datalist (список подсказок, свободный ввод разрешён); связь — атрибут list -->
+      <div class="form-group">
+        <label for="g-city">Город получения (input + datalist)</label>
+        <input type="text" id="g-city" name="city" list="g-cities" placeholder="Начните вводить…">
+        <datalist id="g-cities">
+          <option value="Минск"></option>
+          <option value="Брест"></option>
+          <option value="Гродно"></option>
+          <option value="Гомель"></option>
+          <option value="Витебск"></option>
+          <option value="Могилёв"></option>
+        </datalist>
+      </div>
+
+      <!-- Радиокнопки: один вариант из группы (одинаковый name); checked — выбрана по умолчанию -->
+      <fieldset>
+        <legend>Коробка передач (radio)</legend>
+        <label class="choice"><input type="radio" name="gearbox" value="at" checked> Автомат</label>
+        <label class="choice"><input type="radio" name="gearbox" value="mt"> Механика</label>
+      </fieldset>
+
+      <!-- Флажки: можно выбрать несколько; checked — отмечен по умолчанию -->
+      <fieldset>
+        <legend>Дополнительно (checkbox)</legend>
+        <label class="choice"><input type="checkbox" name="insurance" value="1" checked> Страховка КАСКО</label>
+        <label class="choice"><input type="checkbox" name="delivery" value="1"> Доставка к двери</label>
+        <label class="choice"><input type="checkbox" name="agree" value="1" required> Согласен с условиями проката</label>
+      </fieldset>
+
+      <!-- textarea: размер задаётся атрибутами rows (высота в строках) и cols (ширина в символах),
+           maxlength ограничивает длину, placeholder — подсказка, которая пропадает при вводе -->
+      <div class="form-group">
+        <label for="g-comment">Комментарий (textarea)</label>
+        <textarea id="g-comment" name="comment" rows="4" cols="40" maxlength="300" spellcheck="true"
+                  placeholder="Например: нужен автомобиль с багажником…"></textarea>
+        <small class="form-help">Не более 300 символов (атрибут maxlength).</small>
+      </div>
+
+      <input type="hidden" name="source" value="guide">
+    </fieldset>
+
+    <fieldset>
+      <legend>Индикаторы</legend>
+      <p><label for="g-progress">Заполнено (progress):</label> <progress id="g-progress" value="70" max="100">70%</progress></p>
+      <p><label for="g-meter">Заряд (meter):</label> <meter id="g-meter" min="0" max="100" low="30" high="70" optimum="90" value="65">65%</meter></p>
+    </fieldset>
+
+    <!-- Кнопки: button и input type=button — внешне одинаковы; button может содержать разметку и иконки,
+         у input текст задаётся атрибутом value -->
+    <p>
+      <button type="submit">Отправить (button)</button>
+      <input type="submit" value="Отправить (input)">
+      <button type="reset">Сбросить</button>
+      <input type="button" value="Нажми меня" data-rename-button>
+      <button type="button" disabled>Недоступна (disabled)</button>
+    </p>
+  </form>
+
+  <h3 id="upload">Загрузка файла на сервер (input type="file")</h3>
+  <p>Форме нужны <code>method="post"</code> и <code>enctype="multipart/form-data"</code>. Загружать файлы могут только авторизованные пользователи;
+    допустимые типы: {{ upload_extensions }}; размер до 2 МБ.</p>
+  <form action="{% url 'pages:html_guide' %}#upload" method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <div class="form-group">
+      <label for="g-file">Файл</label>
+      <input type="file" id="g-file" name="document" accept=".txt,.pdf,.png,.jpg,.jpeg" required>
+    </div>
+    <button type="submit">Загрузить</button>
+  </form>
+
+  <h3>Вход на сайт</h3>
+  <p>Рабочая форма входа (поля <code>text</code> и <code>password</code>, кнопка <code>submit</code>) находится на странице
+    <a href="{% url 'users:login' %}">«Вход»</a>, регистрации — <a href="{% url 'users:register' %}">«Регистрация»</a>
+    (серверная и клиентская валидация).</p>
+</section>

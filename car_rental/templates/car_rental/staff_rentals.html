@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}Все прокаты — Сотрудник{% endblock %}
+
+{% block content %}
+<h1>Все прокаты</h1>
+
+{# ─── Фильтры ─────────────────────────────────────────────────────────── #}
+<form method="get" action="">
+  <input type="text" name="q" value="{{ q }}" placeholder="Клиент, госномер, марка...">
+  <select name="status">
+    <option value="">Все статусы</option>
+    {% for val, label in status_choices %}
+      <option value="{{ val }}" {% if status_filter == val %}selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit">Применить</button>
+  {% if q or status_filter %}<a href="?">Сбросить</a>{% endif %}
+</form>
+
+{# ─── Таблица прокатов ────────────────────────────────────────────────── #}
+{% if rentals %}
+  <table class="rentals-table">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Клиент</th>
+        <th>Автомобиль</th>
+        <th>Выдан</th>
+        <th>Дней</th>
+        <th>Возврат</th>
+        <th>Итого</th>
+        <th>Статус</th>
+        <th>Изменить статус</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for rental in rentals %}
+        <tr>
+          <td>{{ rental.pk }}</td>
+          <td>
+            <a href="{% url 'car_rental:staff_client_detail' rental.client.pk %}">
+              {{ rental.client.full_name }}
+            </a>
+          </td>
+          <td>{{ rental.car.car_model }} ({{ rental.car.license_plate }})</td>
+          <td>{{ rental.issue_date|date:"d/m/Y" }}</td>
+          <td>{{ rental.days_count }}</td>
+          <td>{{ rental.expected_return_date|date:"d/m/Y" }}</td>
+          <td>
+            <strong>{{ rental.total_sum }} руб.</strong>
+            {% if rental.fine_sum %}
+              <br><small style="color:red;">штраф: {{ rental.fine_sum }} руб.</small>
+            {% endif %}
+          </td>
+          <td>
+            {% if rental.status == 'active' %}
+              <span style="color:green;">{{ rental.get_status_display }}</span>
+            {% elif rental.status == 'returned' %}
+              <span style="color:steelblue;">{{ rental.get_status_display }}</span>
+            {% else %}
+              <span style="color:crimson;">{{ rental.get_status_display }}</span>
+            {% endif %}
+          </td>
+          <td>
+            <form method="post" action="{% url 'car_rental:staff_rental_status' rental.pk %}" style="display:inline;">
+              {% csrf_token %}
+              <input type="hidden" name="next" value="{{ request.get_full_path }}">
+              <select name="status" onchange="this.form.submit()">
+                {% for val, label in status_choices %}
+                  <option value="{{ val }}" {% if rental.status == val %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+              </select>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <p>Прокатов не найдено. <a href="?">Сбросить фильтр</a></p>
+{% endif %}
+
+<p>
+  <a href="{% url 'car_rental:staff_clients' %}">Список клиентов →</a>
+  &nbsp;|&nbsp;
+  <a href="{% url 'car_rental:statistics' %}">Статистика и отчёты →</a>
+</p>
+{% endblock %}

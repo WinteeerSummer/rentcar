@@ -1,0 +1,32 @@
+{% load static %}
+{# Карточка автомобиля (микроданные schema.org/Car). Параметр: car #}
+<article class="card" itemscope itemtype="https://schema.org/Car">
+  <a href="{% url 'car_rental:car_detail' car.pk %}" tabindex="-1" aria-hidden="true">
+    <img itemprop="image"
+         src="{% if car.photo %}{{ car.photo.url }}{% else %}{% static 'img/car-placeholder.jpg' %}{% endif %}"
+         alt="" width="800" height="450" loading="lazy">
+  </a>
+  <div class="card__body">
+    <h3 class="card__title">
+      <a itemprop="url" href="{% url 'car_rental:car_detail' car.pk %}"><span itemprop="name">{{ car.car_model }}</span></a>
+    </h3>
+    <p class="card__meta">
+      {{ car.car_model.body_type }}, <span itemprop="productionDate">{{ car.year }}</span> г.
+    </p>
+    <div itemprop="offers" itemscope itemtype="https://schema.org/Offer">
+      <meta itemprop="priceCurrency" content="BYN">
+      <meta itemprop="price" content="{{ car.daily_price|stringformat:'.2f' }}">
+      <p class="card__price">{{ car.daily_price }} руб. <small>/ сутки</small></p>
+    </div>
+    <div class="card__actions">
+      <a class="btn btn--small" href="{% url 'car_rental:car_detail' car.pk %}">Подробнее</a>
+      <form method="post" action="{% url 'cart:add' car.pk %}">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <button class="btn btn--primary btn--small" type="submit" title="Добавить «{{ car.car_model }}» в корзину">
+          <svg class="icon" aria-hidden="true"><use href="#i-cart"></use></svg> В корзину
+        </button>
+      </form>
+    </div>
+  </div>
+</article>

@@ -1,0 +1,63 @@
+<section id="g-global" class="guide-section" aria-labelledby="g-global-title">
+  <h2 id="g-global-title">8. Глобальные атрибуты</h2>
+  <p>Глобальные атрибуты можно указывать у любого HTML-элемента.</p>
+
+  <div class="table-scroll">
+    <table>
+      <caption>Основные глобальные атрибуты</caption>
+      <thead>
+        <tr><th scope="col">Атрибут</th><th scope="col">Значения</th><th scope="col">Что делает</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row"><code>id</code></th><td>уникальный идентификатор</td><td>Цель якорной ссылки, связь с <code>label for</code>, <code>headers</code>, CSS и JS</td></tr>
+        <tr><th scope="row"><code>class</code></th><td>одно или несколько имён через пробел</td><td>Группа для CSS-стилей и JS</td></tr>
+        <tr><th scope="row"><code>style</code></th><td>CSS-объявления</td><td>Встроенные стили элемента</td></tr>
+        <tr><th scope="row"><code>title</code></th><td>текст</td><td>Всплывающая подсказка при наведении</td></tr>
+        <tr><th scope="row"><code>lang</code></th><td>код языка: <code>ru</code>, <code>en</code></td><td>Язык содержимого (произношение скринридера, переносы)</td></tr>
+        <tr><th scope="row"><code>dir</code></th><td><code>ltr</code>, <code>rtl</code>, <code>auto</code></td><td>Направление текста</td></tr>
+        <tr><th scope="row"><code>hidden</code></th><td>булев атрибут</td><td>Элемент скрыт (не отображается)</td></tr>
+        <tr><th scope="row"><code>tabindex</code></th><td><code>0</code>, <code>-1</code>, положительное число</td><td><code>0</code> — в порядке Tab; <code>-1</code> — фокус только программно или щелчком, клавишей Tab не выбирается</td></tr>
+        <tr><th scope="row"><code>accesskey</code></th><td>символ</td><td>Горячая клавиша (Alt + Shift + символ)</td></tr>
+        <tr><th scope="row"><code>contenteditable</code></th><td><code>true</code>, <code>false</code></td><td>Содержимое можно редактировать прямо на странице</td></tr>
+        <tr><th scope="row"><code>spellcheck</code></th><td><code>true</code>, <code>false</code></td><td>Включает или отключает проверку орфографии (подчёркивание ошибок)</td></tr>
+        <tr><th scope="row"><code>draggable</code></th><td><code>true</code>, <code>false</code></td><td>Элемент можно перетаскивать</td></tr>
+        <tr><th scope="row"><code>translate</code></th><td><code>yes</code>, <code>no</code></td><td>Нужно ли переводить содержимое автопереводчиком</td></tr>
+        <tr><th scope="row"><code>data-*</code></th><td>любые данные</td><td>Пользовательские данные для JavaScript, например <code>data-car-id="42"</code></td></tr>
+        <tr><th scope="row"><code>role</code>, <code>aria-*</code></th><td>роль, свойства ARIA</td><td>Доступность для скринридеров</td></tr>
+        <tr><th scope="row"><code>itemscope</code>, <code>itemtype</code>, <code>itemprop</code></th><td>микроданные</td><td>Разметка для поисковых систем</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Примеры вживую</h3>
+  <div class="demo-grid">
+    <div class="box">
+      <p class="demo-title">contenteditable + spellcheck="true"</p>
+      <!-- Редактируемый абзац: щёлкните и введите текст с ошибкой — подчеркнёт орфографию -->
+      <p class="editable" contenteditable="true" spellcheck="true">Этот абзац можно редактировать. Напишите слово с ашибкой.</p>
+    </div>
+    <div class="box">
+      <p class="demo-title">spellcheck="false"</p>
+      <p class="editable" contenteditable="true" spellcheck="false">Здесь орфография не проверяется: ашибка не подчёркнута.</p>
+    </div>
+    <div class="box">
+      <p class="demo-title">tabindex</p>
+      <p>Нажимайте <kbd>Tab</kbd>: фокус дойдёт до блока с <code>tabindex="0"</code>, а блок с <code>tabindex="-1"</code> пропустит.</p>
+      <div class="box tab-demo" tabindex="0">tabindex="0" — получает фокус по Tab</div>
+      <div class="box tab-demo" tabindex="-1">tabindex="-1" — Tab его пропускает (фокус только щелчком)</div>
+    </div>
+    <div class="box">
+      <p class="demo-title">title, lang, translate, data-*, accesskey, draggable</p>
+      <p>
+        <span title="Это подсказка из атрибута title">Наведите на меня</span> |
+        <span lang="en">car rental</span> |
+        <span translate="no">RentCar</span> |
+        <span data-car-id="42" data-status="active">data-атрибуты</span> |
+        <a href="#g-global" accesskey="g">accesskey="g"</a> |
+        <span draggable="true" style="cursor: grab;">перетащи меня</span>
+      </p>
+      <p hidden>Этот абзац имеет атрибут hidden и не виден.</p>
+      <p dir="rtl">dir="rtl": направление справа налево (1, 2, 3).</p>
+    </div>
+  </div>
+</section>

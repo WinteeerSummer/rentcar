@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}Вакансии — RentCar{% endblock %}
+{% block meta_description %}Открытые вакансии компании RentCar: работа в сфере проката автомобилей в Минске.{% endblock %}
+
+{% block content %}
+<h1>Вакансии</h1>
+
+{% if vacancies %}
+  <div class="vacancy-list">
+    {% for vacancy in vacancies %}
+      <article class="vacancy-card" itemscope itemtype="https://schema.org/JobPosting">
+        <h2 itemprop="title">{{ vacancy.title }}</h2>
+        <p class="vacancy-card__meta">
+          Опубликовано:
+          <time itemprop="datePosted" datetime="{{ vacancy.created_at|date:'Y-m-d' }}">{{ vacancy.created_at|date:"d/m/Y" }}</time>
+        </p>
+        <div class="vacancy-card__description" itemprop="description">
+          {{ vacancy.description|linebreaks }}
+        </div>
+        <p hidden itemprop="hiringOrganization" itemscope itemtype="https://schema.org/Organization">
+          <meta itemprop="name" content="RentCar">
+        </p>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <p>Открытых вакансий нет. Следите за обновлениями.</p>
+{% endif %}
+{% endblock %}

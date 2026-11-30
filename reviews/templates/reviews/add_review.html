@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}Написать отзыв — RentCar{% endblock %}
+
+{% block content %}
+<h1>Написать отзыв</h1>
+
+<form method="post">
+  {% csrf_token %}
+
+  {% if form.non_field_errors %}
+    <div class="form-errors">{{ form.non_field_errors }}</div>
+  {% endif %}
+
+  <div class="form-group">
+    <label for="{{ form.name.id_for_label }}">{{ form.name.label }}</label>
+    {{ form.name }}
+    {% if form.name.errors %}
+      <div class="form-error">{{ form.name.errors }}</div>
+    {% endif %}
+  </div>
+
+  <fieldset>
+    <legend>{{ form.rating.label }}</legend>
+    <div class="rating-choices">
+      {% for value, label in form.rating.field.choices %}
+        <label class="choice">
+          <input type="radio" name="rating" value="{{ value }}" required
+            {% if form.rating.value == value|stringformat:"s" %}checked{% endif %}>
+          {{ label }}
+        </label>
+      {% endfor %}
+    </div>
+    {% if form.rating.errors %}
+      <div class="form-error">{{ form.rating.errors }}</div>
+    {% endif %}
+  </fieldset>
+
+  <div class="form-group">
+    <label for="{{ form.text.id_for_label }}">{{ form.text.label }}</label>
+    {{ form.text }}
+    {% if form.text.errors %}
+      <div class="form-error">{{ form.text.errors }}</div>
+    {% endif %}
+  </div>
+
+  <button type="submit">Отправить</button>
+  <a href="{% url 'reviews:list' %}">Отмена</a>
+</form>
+{% endblock %}

@@ -1,0 +1,83 @@
+{% load static %}
+<section id="g-structure" class="guide-section" aria-labelledby="g-structure-title">
+  <h2 id="g-structure-title">4. Структура страницы и изображения</h2>
+
+  <h3>Семантические теги разметки</h3>
+  <pre><code>{% filter force_escape %}
+<header>   — шапка (логотип, навигация)
+<nav>      — блок навигации
+<main>     — основное уникальное содержимое страницы (только один видимый на странице)
+<section>  — тематический раздел со своим заголовком
+<article>  — самостоятельный фрагмент (новость, отзыв, карточка) — его можно перенести на другую страницу без потери смысла
+<aside>    — побочное содержимое (боковая колонка)
+<footer>   — подвал (контакты, юридическая информация)
+{% endfilter %}</code></pre>
+  <ul>
+    <li><code>main</code> — только один на странице; в него не входят повторяющиеся на всех страницах шапка, меню, подвал и боковая колонка.</li>
+    <li><code>section</code> — раздел документа (часть целого, обычно с заголовком); <code>article</code> — независимая единица, имеющая смысл сама по себе.</li>
+  </ul>
+  <div class="demo">
+    <p class="demo-title">Пример: article содержит section</p>
+    <article class="box">
+      <h3>Как оформить прокат</h3>
+      <section>
+        <h4>Шаг 1. Выбор автомобиля</h4>
+        <p>Откройте каталог и добавьте автомобиль в корзину.</p>
+      </section>
+      <section>
+        <h4>Шаг 2. Оплата</h4>
+        <p>Проверьте заказ и оплатите прокат.</p>
+      </section>
+    </article>
+  </div>
+
+  <h3>Несемантические контейнеры: div и span</h3>
+  <div class="demo">
+    <div class="box">div — блочный контейнер без смысла, служит для группировки и стилизации.
+      Внутри строки <span style="color: var(--orange); font-weight: 700;">span</span> — строчный контейнер без смысла.</div>
+  </div>
+
+  <h3>Раскрывающиеся блоки: details и summary</h3>
+  <p><code>&lt;details&gt;</code> — блок, который раскрывается по щелчку на заголовке <code>&lt;summary&gt;</code>
+    без JavaScript. Булев атрибут <code>open</code> делает блок раскрытым сразу при загрузке страницы;
+    без него блок свёрнут. Раскрытое состояние отдельных блоков можно переключать независимо.</p>
+  <div class="demo">
+    <!-- без атрибута open: свёрнут -->
+    <details>
+      <summary>Свёрнут по умолчанию (нет атрибута open)</summary>
+      <p>Этот текст виден только после щелчка по заголовку.</p>
+    </details>
+    <!-- с атрибутом open: раскрыт сразу -->
+    <details open>
+      <summary>Раскрыт сразу (атрибут open)</summary>
+      <p>Атрибут <code>open</code> оставляет блок открытым при загрузке страницы.</p>
+    </details>
+  </div>
+
+  <h3>Фигуры: figure и figcaption</h3>
+  <p><code>figure</code> — самодостаточный блок иллюстрации (картинка, схема, листинг) с подписью <code>figcaption</code>; его можно переместить без потери смысла текста.</p>
+  <figure class="demo">
+    <img src="{% static 'img/news/news-1-800.jpg' %}" alt="Белый автомобиль на дороге на фоне гор" width="800" height="450" loading="lazy">
+    <figcaption>Рис. 1. Автомобиль из автопарка RentCar</figcaption>
+  </figure>
+
+  <h3>Изображения: обязательные атрибуты и адаптивность</h3>
+  <p>У <code>&lt;img&gt;</code> два обязательных атрибута: <code>src</code> (адрес файла) и <code>alt</code> (текст вместо картинки: читают скринридеры и он виден,
+    если картинка не загрузилась). Рекомендуются <code>width</code> и <code>height</code> (браузер резервирует место) и <code>loading="lazy"</code> (отложенная загрузка).</p>
+  <div class="demo">
+    <p class="demo-title">img с srcset и sizes — браузер сам выбирает файл по ширине экрана</p>
+    <img src="{% static 'img/news/news-3-800.jpg' %}"
+         srcset="{% static 'img/news/news-3-400.jpg' %} 400w, {% static 'img/news/news-3-800.jpg' %} 800w"
+         sizes="(max-width: 600px) 100vw, 600px"
+         alt="Автомобиль на оранжевом фоне — акция выходного дня"
+         width="800" height="450" loading="lazy" decoding="async">
+    <p class="demo-title">picture — разные картинки для разных экранов (art direction)</p>
+    <picture>
+      <source media="(max-width: 600px)" srcset="{% static 'img/banners/banner-1-600.jpg' %}">
+      <img src="{% static 'img/banners/banner-1-1200.jpg' %}" alt="Баннер: прокат автомобилей от 50 BYN в сутки"
+           width="1200" height="400" loading="lazy">
+    </picture>
+    <p><small>Уменьшите ширину окна браузера: макет перестраивается (media queries в <code>static/css/style.css</code>),
+      меню превращается в «бургер», картинка заменяется на узкую версию.</small></p>
+  </div>
+</section>

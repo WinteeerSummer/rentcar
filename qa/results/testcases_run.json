@@ -1,0 +1,227 @@
+[
+  {
+    "id": "TC-01",
+    "status": "PASS",
+    "actual": "3 автомобиля на странице, пагинация есть",
+    "known_defect": null,
+    "seconds": 0.7,
+    "screenshot": "TC-01.png",
+    "video": "TC-01.webm"
+  },
+  {
+    "id": "TC-02",
+    "status": "PASS",
+    "actual": "найдено 3 на странице, все «Audi»: ['Audi M1', 'Audi M7', 'Audi M13']",
+    "known_defect": null,
+    "seconds": 1.4,
+    "screenshot": "TC-02.png",
+    "video": "TC-02.webm"
+  },
+  {
+    "id": "TC-03",
+    "status": "PASS",
+    "actual": "таблица пуста (0 строк), сообщение на странице: «['Автомобилей не найдено. Сбросить фильтр']»",
+    "known_defect": null,
+    "seconds": 1.0,
+    "screenshot": "TC-03.png",
+    "video": "TC-03.webm"
+  },
+  {
+    "id": "TC-04",
+    "status": "PASS",
+    "actual": "цены по возрастанию: [40.0, 41.0, 47.0, 48.0, 54.0, 55.0, 61.0, 62.0, 68.0, 69.0, 75.0, 76.0]",
+    "known_defect": null,
+    "seconds": 1.2,
+    "screenshot": "TC-04.png",
+    "video": "TC-04.webm"
+  },
+  {
+    "id": "TC-05",
+    "status": "PASS",
+    "actual": "карточка: марка/модель, год, цена за сутки, кнопка «Добавить в корзину» присутствуют",
+    "known_defect": null,
+    "seconds": 1.2,
+    "screenshot": "TC-05.png",
+    "video": "TC-05.webm"
+  },
+  {
+    "id": "TC-06",
+    "status": "PASS",
+    "actual": "HTTP 404",
+    "known_defect": null,
+    "seconds": 0.1,
+    "screenshot": "TC-06.png",
+    "video": "TC-06.webm"
+  },
+  {
+    "id": "TC-07",
+    "status": "PASS",
+    "actual": "счётчик корзины = 1",
+    "known_defect": null,
+    "seconds": 1.0,
+    "screenshot": "TC-07.png",
+    "video": "TC-07.webm"
+  },
+  {
+    "id": "TC-08",
+    "status": "PASS",
+    "actual": "«−» заблокирована при 1 сутках; после двух «+» суток=3, сумма=120.0 = 40.0×3",
+    "known_defect": null,
+    "seconds": 2.3,
+    "screenshot": "TC-08.png",
+    "video": "TC-08.webm"
+  },
+  {
+    "id": "TC-09",
+    "status": "PASS",
+    "actual": "позиций: 2 → 1 → «Корзина пуста»",
+    "known_defect": null,
+    "seconds": 3.1,
+    "screenshot": "TC-09.png",
+    "video": "TC-09.webm"
+  },
+  {
+    "id": "TC-10",
+    "status": "PASS",
+    "actual": "итого 40.0 → 36.0 (−10 %), показан блок «Применён промокод QA10»",
+    "known_defect": null,
+    "seconds": 2.0,
+    "screenshot": "TC-10.png",
+    "video": "TC-10.webm"
+  },
+  {
+    "id": "TC-11",
+    "status": "PASS",
+    "actual": "итого не изменилось (40.0); сообщение: «Срок действия промокода истёк или промокод неактивен.»",
+    "known_defect": null,
+    "seconds": 1.7,
+    "screenshot": "TC-11.png",
+    "video": "TC-11.webm"
+  },
+  {
+    "id": "TC-12",
+    "status": "PASS",
+    "actual": "позиции [40.0, 82.0]; итого 122.0 = сумма позиций",
+    "known_defect": null,
+    "seconds": 2.0,
+    "screenshot": "TC-12.png",
+    "video": "TC-12.webm"
+  },
+  {
+    "id": "TC-13",
+    "status": "PASS",
+    "actual": "аноним перенаправлен на /users/login/?next=/cart/payment/",
+    "known_defect": null,
+    "seconds": 1.4,
+    "screenshot": "TC-13.png",
+    "video": "TC-13.webm"
+  },
+  {
+    "id": "TC-14",
+    "status": "PASS",
+    "actual": "остались на форме оплаты, ошибки: ['Номер карты должен состоять из 16 цифр.']",
+    "known_defect": null,
+    "seconds": 4.1,
+    "screenshot": "TC-14.png",
+    "video": "TC-14.webm"
+  },
+  {
+    "id": "TC-15",
+    "status": "PASS",
+    "actual": "прокатов в «Мои прокаты»: 6 (статус «Активен»); корзина очищена",
+    "known_defect": null,
+    "seconds": 6.4,
+    "screenshot": "TC-15.png",
+    "video": "TC-15.webm"
+  },
+  {
+    "id": "TC-16",
+    "status": "PASS",
+    "actual": "пользователь создан и вошёл автоматически; URL /",
+    "known_defect": null,
+    "seconds": 2.5,
+    "screenshot": "TC-16.png",
+    "video": "TC-16.webm"
+  },
+  {
+    "id": "TC-17",
+    "status": "PASS",
+    "actual": "браузерная валидация блокирует отправку; невалидные поля: ['first_name', 'last_name', 'email', 'phone', 'birth_date']",
+    "known_defect": null,
+    "seconds": 0.7,
+    "screenshot": "TC-17.png",
+    "video": "TC-17.webm"
+  },
+  {
+    "id": "TC-18",
+    "status": "PASS",
+    "actual": "остались на странице входа; сообщение: «Неверный логин или пароль.»",
+    "known_defect": null,
+    "seconds": 1.1,
+    "screenshot": "TC-18.png",
+    "video": "TC-18.webm"
+  },
+  {
+    "id": "TC-19",
+    "status": "PASS",
+    "actual": "после выхода «Мои прокаты» недоступны: переход на /users/login/?next=/cars/my/",
+    "known_defect": null,
+    "seconds": 1.9,
+    "screenshot": "TC-19.png",
+    "video": "TC-19.webm"
+  },
+  {
+    "id": "TC-24",
+    "status": "PASS",
+    "actual": "дата в прошлом отклонена (['Дата выдачи не может быть в прошлом.', 'Дата выдачи не может быть в прошлом.']); корректная — прокат создан, переход на /cars/my/",
+    "known_defect": null,
+    "seconds": 3.0,
+    "screenshot": "TC-24.png",
+    "video": "TC-24.webm"
+  },
+  {
+    "id": "TC-25",
+    "status": "PASS",
+    "actual": "в «Моих прокатах» новая запись: 10 | Volvo | M4 | (1003 | QA-7) | 05/12/2026 | 3 | 08/12/2026 | — | 183,00 | руб. | 0,00 | руб. | — | 183,00 | руб. | Активен",
+    "known_defect": null,
+    "seconds": 2.2,
+    "screenshot": "TC-25.png",
+    "video": "TC-25.webm"
+  },
+  {
+    "id": "TC-20",
+    "status": "PASS",
+    "actual": "у qa_other прокаты №['1', '2'], у qa_client №['10', '3', '4', '5', '6', '7', '8', '9'] — списки не пересекаются",
+    "known_defect": null,
+    "seconds": 2.9,
+    "screenshot": "TC-20.png",
+    "video": "TC-20.webm"
+  },
+  {
+    "id": "TC-21",
+    "status": "PASS",
+    "actual": "обычный пользователь → HTTP 403; staff сменил статус первого проката на «cancelled»",
+    "known_defect": null,
+    "seconds": 2.6,
+    "screenshot": "TC-21.png",
+    "video": "TC-21.webm"
+  },
+  {
+    "id": "TC-22",
+    "status": "FAIL",
+    "actual": "после «Возвращён» → «Активен» статус стал «active» (переход из конечного состояния разрешён)",
+    "known_defect": "DEF-02",
+    "seconds": 1.6,
+    "screenshot": "TC-22.png",
+    "video": "TC-22.webm"
+  },
+  {
+    "id": "TC-23",
+    "status": "FAIL",
+    "actual": "второй прокат того же автомобиля на пересекающиеся даты создан (URL /cars/my/)",
+    "known_defect": "DEF-04",
+    "seconds": 2.8,
+    "screenshot": "TC-23.png",
+    "video": "TC-23.webm"
+  }
+]
